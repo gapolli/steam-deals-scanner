@@ -1,275 +1,335 @@
 # Troubleshooting - Steam Deals Scanner
 
-Guia completo para resolver problemas comuns no projeto.
+Comprehensive guide to resolving common project issues.
 
 ---
 
-## Indice
+## Index
 
-1. Problemas de Ambiente
-2. Problemas de Execucao
-3. Problemas de Rede/Internet
-4. Problemas de Permissao
-5. Problemas de Arquivo
-6. Problemas da API Steam
-7. Debug Avancado
-8. Ferramentas de Diagnostico
+1. Environment Issues
+2. Execution Issues
+3. Network/Internet Issues
+4. Permission Issues
+5. File Issues
+6. Steam API Issues
+7. Advanced Debugging
+8. Diagnostic Tools
 
 ---
 
-## 1. Problemas de Ambiente
+## 1. Environment Issues
 
 ### 1.1 ModuleNotFoundError: No module named 'src'
 
-Sintoma:
-ModuleNotFoundError: No module named 'src'
+Symptom:
+`ModuleNotFoundError: No module named 'src'`
 
-Causa: Python nao reconhece src como pacote quando executado diretamente.
+Cause: Python does not recognize `src` as a package when executed directly.
 
-Soluciones:
+Solutions:
 
-Opcao A - Corrigir imports:
-Em src/main.py, mudar:
+Option A - Fix imports:
+In `src/main.py`, change:
+```python
 from src.fetcher import ...
 from src.parser import ...
-
-Para:
+```
+To:
+```python
 from fetcher import ...
 from parser import ...
+```
 
-Opcao B - Usar module flag:
+Option B - Use module flag:
+```bash
 cd ..
 python -m src.main
+```
 
-Opcao C - Adicionar ao PYTHONPATH:
+Option C - Add to PYTHONPATH:
+```bash
 export PYTHONPATH="${PYTHONPATH:+${PYTHONPATH}:}$(pwd)"
 python src/main.py
+```
 
 ---
 
-### 1.2 Virtual Environment Nao Ativa
+### 1.2 Virtual Environment Does Not Activate
 
-Sintoma:
-(venv) nao aparece no prompt ou comandos pip instalam globalmente.
+Symptom:
+`(venv)` does not appear in the prompt or `pip` commands install globally.
 
-Diagnostico:
-Verificar se venv existe: ls venv/bin/activate (Linux/Mac) ou ls venv\Scripts\activate (Windows)
-Verificar qual python esta sendo usado: which python (Linux/Mac) ou where python (Windows)
+Diagnosis:
+Verify if venv exists: `ls venv/bin/activate` (Linux/Mac) or `ls venv\Scripts\activate` (Windows)
+Verify which python is being used: `which python` (Linux/Mac) or `where python` (Windows)
 
-Soluciones:
+Solutions:
 
 Linux/Mac:
+```bash
 source venv/bin/activate
+```
 
 Windows:
+```powershell
 venv\Scripts\activate
+```
 
-Forcar recriacao:
+Force recreation:
+```bash
 deactivate
-rm -rf venv (Linux/Mac) ou rmdir /s venv (Windows)
+rm -rf venv # Linux/Mac
+# rmdir /s venv (Windows)
 python -m venv venv
 source venv/bin/activate
+```
 
 ---
 
-### 1.3 Python Versao Incompativel
+### 1.3 Incompatible Python Version
 
-Sintoma:
-SyntaxError: invalid syntax
-TypeError: unsupported operand type(s)
+Symptom:
+`SyntaxError: invalid syntax`
+`TypeError: unsupported operand type(s)`
 
-Diagnostico:
-python --version
+Diagnosis:
+```bash
+python presidential --version
+```
 
-Requisito: Python 3.9+ necessario.
+Requirement: Python 3.9+ is mandatory.
 
-Solucäo:
-Instalar versao correta (Ubuntu/Debian):
+Solution:
+Install the correct version (Ubuntu/Debian):
+```bash
 sudo apt install python3.9 python3.9-venv python3.9-dev
+```
 
-Criar venv com versao especifica:
+Create venv with a specific version:
+```bash
 python3.9 -m venv venv
+```
 
 ---
 
-### 1.4 Requirements Nao Instalado
+### 1.4 Requirements Not Installed
 
-Sintoma:
-ModuleNotFoundError: No module named 'requests'
+Symptom:
+`ModuleNotFoundError: No module named 'requests'`
 
-Diagnostico:
+Diagnosis:
+```bash
 pip list | grep requests
 pip show requests
+```
 
-Solucao:
-Com venv ativado:
+Solution:
+With venv activated:
+```bash
 pip install -r requirements.txt
+```
 
-Forcar reinstalacao:
+Force reinstallation:
+```bash
 pip install --force-reinstall -r requirements.txt
+```
 
-Se package especifico falhou:
+If a specific package failed:
+```bash
 pip install requests
+```
 
 ---
 
-## 2. Problemas de Execucao
+## 2. Execution Issues
 
-### 2.1 Python nao encontrado
+### 2.1 Python Not Found
 
-Sintoma:
-bash: python: command not found
-bash: python3: command not found
+Symptom:
+`bash: python: command not found`
+`bash: python3: command not found`
 
-Diagnostico:
+Diagnosis:
+```bash
 which python
 which python3
+```
 
-Solucöes:
+Solutions:
 
 Linux (Ubuntu/Debian):
+```bash
 sudo apt update
 sudo apt install python3 python3-pip python3-venv
+```
 
 Linux (Arch/Fedora):
-Arch: sudo pacman -S python python-pip
-Fedora: sudo dnf install python3 python3-pip
+*   Arch: `sudo pacman -S python python-pip`
+*   Fedora: `sudo dnf install python3 python3-pip`
 
 Windows:
-Download em https://www.python.org/downloads/
-Marcar "Add Python to PATH" durante instalacao
+Download from https://www.python.org/downloads/
+Check "Add Python to PATH" during installation.
 
 Mac:
+```bash
 brew install python
+```
 
 ---
 
-### 2.2 SyntaxError no Arquivo Python
+### 2.2 SyntaxError in Python File
 
-Sintoma:
+Symptom:
+```text
 SyntaxError: invalid syntax
 File "src/main.py", line 10
-print("texto"
+print("text"
+```
 
-Diagnostico:
-Abrir o arquivo na linha indicada
-Verificar parenteses, aspas, colchetes desbalanceados
+Diagnosis:
+Open the file at the indicated line.
+Check for unbalanced parentheses, quotes, or brackets.
 
-Solucao:
-Instalar linter para detectar antes:
+Solution:
+Install a linter to detect issues beforehand:
+```bash
 pip install pylint flake8
+```
 
-Analisar codigo:
+Analyze code:
+```bash
 flake8 src/
+```
 
 ---
 
-### 2.3 Script Nao Executa
+### 2.3 Script Does Not Run
 
-Sintoma:
-Nada acontece ao rodar python src/main.py
+Symptom:
+Nothing happens when running `python src/main.py`
 
-Diagnosticos:
-Verificar permissao do arquivo: ls -la src/main.py
-Verificar se arquivo esta vazio: wc -l src/main.py
-Tentar execucao direta: ./src/main.py
+Diagnosis:
+Verify file permissions: `ls -la src/main.py`
+Verify if the file is empty: `wc -l src/main.py`
+Try direct execution: `./src/main.py`
 
-Solucöes:
+Solutions:
 
-Atribuir permissao de execucao:
+Assign execution permission:
+```bash
 chmod +x src/main.py
+```
 
-Executar com python explícito:
+Execute with explicit python:
+```bash
 python3 src/main.py
+```
 
-Checar erros ocultos:
+Check hidden errors:
+```bash
 python3 -u src/main.py
+```
 
 ---
 
-### 2.4 Encoding Unicode/UTF-8
+### 2.4 Unicode/UTF-8 Encoding
 
-Sintoma:
-UnicodeEncodeError: 'charmap' codec can't encode character '\u00...'
+Symptom:
+`UnicodeEncodeError: 'charmap' codec can't encode character '\u00...'`
 
-Diagnostico:
+Diagnosis:
+```bash
 locale charmap
+```
 
-Solucao:
-Em codigo Python, sempre explicitar encoding:
+Solution:
+In Python code, always specify the encoding explicitly:
+```python
 with open(file, 'w', encoding='utf-8') as f:
-    f.write(texto)
+    f.write(text)
+```
 
-Ou configurar ambiente (Windows PowerShell):
+Or configure the environment (Windows PowerShell):
+```powershell
 $env:PYTHONIOENCODING="utf-8"
+```
 
 ---
 
-## 3. Problemas de Rede/Internet
+## 3. Network/Internet Issues
 
 ### 3.1 ConnectionTimeout
 
-Sintoma:
-requests.exceptions.Timeout: HTTPConnectionPool... timed out
+Symptom:
+`requests.exceptions.Timeout: HTTPConnectionPool... timed out`
 
-Diagnostico:
-Testar conectividade geral: ping google.com
-Testar acesso a API Steam especificamente: curl -I https://store.steampowered.com/api/featured/?cc=br
+Diagnosis:
+Test general connectivity: `ping google.com`
+Test access to the Steam API specifically: `curl -I https://store.steampowered.com/api/featured/?cc=br`
 
-Solucöes:
+Solutions:
 
-Aumentar timeout no codigo:
-Em src/fetcher.py, mudar:
-self.timeout = 10 (para 30)
+Increase timeout in the code:
+In `src/fetcher.py`, change the timeout parameters inside `requests.get()`.
 
-Verificar firewall/proxy:
-Windows: netsh winsock reset
-Linux: sudo iptables -L -n
+Verify firewall/proxy:
+*   Windows: `netsh winsock reset`
+*   Linux: `sudo iptables -L -n`
 
-Proxy configurado:
+Configured Proxy:
+```python
 proxies = {
     'http': 'http://proxy.server:port',
     'https': 'https://proxy.server:port'
 }
-Passar para requests.get(proxies=proxies)
+```
+Pass it to `requests.get(proxies=proxies)`
 
 ---
 
 ### 3.2 SSL/Certificate Error
 
-Sintoma:
-SSLError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed
+Symptom:
+`SSLError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed`
 
-Diagnostico:
+Diagnosis:
+```bash
 openssl s_client -connect store.steampowered.com:443
+```
 
-Solucöes:
+Solutions:
 
-Atualizar certificados:
-Linux: sudo update-ca-certificates
-Windows: certutil -generateSSTFromWU root.sst
+Update certificates:
+*   Linux: `sudo update-ca-certificates`
+*   Windows: `certutil -generateSSTFromWU root.sst`
 
-No Python, desabilitar (temporariamente apenas):
+In Python, disable (temporarily only):
+```python
 import ssl
 ssl._create_default_https_context = ssl._create_unverified_context
+```
 
 ---
 
-### 3.3 Rate Limiting Steam API
+### 3.3 Steam API Rate Limiting
 
-Sintoma:
-HTTPError: 429 Too Many Requests
+Symptom:
+`HTTPError: 429 Too Many Requests`
 
-Diagnostico:
-Verificar headers de resposta: print(response.headers.get('Retry-After'))
+Diagnosis:
+Check response headers: `print(response.headers.get('Retry-After'))`
 
-Solucöes:
+Solutions:
 
-Aumentar delay entre requisicoes:
+Increase delay between requests:
+```python
 import time
-time.sleep(5) (antes de cada chamada API)
+time.sleep(5)
+```
 
-Implementar retry com backoff:
+Implement retry with backoff:
+```python
 import time
 def fetch_with_retry(url, max_retries=3):
     for attempt in range(max_retries):
@@ -279,204 +339,227 @@ def fetch_with_retry(url, max_retries=3):
             if attempt == max_retries - 1:
                 raise
             time.sleep(2 ** attempt)
+```
 
 ---
 
-## 4. Problemas de Permissao
+## 4. Permission Issues
 
-### 4.1 Permission Denied ao Escrever Arquivos
+### 4.1 Permission Denied When Writing Files
 
-Sintoma:
-PermissionError: [Errno 13] Permission denied: 'steam_deals_cache.json'
+Symptom:
+`PermissionError: [Errno 13] Permission denied: 'cache/steam_deals_cache.json'`
 
-Diagnostico:
-Verificar permissões do diretório: ls -la .
-Verificar dono do arquivo: stat steam_deals_cache.json
+Diagnosis:
+Verify directory permissions: `ls -la .`
+Verify file owner: `stat cache/steam_deals_cache.json`
 
-Solucöes:
+Solutions:
 
-Mudar permissões:
+Change permissions:
+```bash
 chmod u+w .
 chmod -R u+w .
+```
 
-Rodar como usuário diferente:
-Evitar rodar como sudo
+Run as a different user:
+Avoid running as `sudo`.
+```bash
 sudo -u $USER python src/main.py
-
-Salvar em pasta temporaria:
-import tempfile
-cache_file = tempfile.mktemp(suffix='.json')
+```
 
 ---
 
-### 4.2 Executar Python como Admin/Sudo
+### 4.2 Running Python as Admin/Sudo
 
-Sintoma:
-Permission denied: '/usr/local/lib/python3.9/site-packages/requests'
+Symptom:
+`Permission denied: '/usr/local/lib/python3.9/site-packages/requests'`
 
-Solução:
+Solution:
 
-NUNCA usar sudo para pip! Em vez disso:
+NEVER use `sudo` for `pip`! Instead:
 
-Usar virtual environment:
+Use a virtual environment:
+```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt (agora sem sudo)
+pip install -r requirements.txt
+```
 
-Ou usar --user flag:
+Or use the `--user` flag:
+```bash
 pip install --user -r requirements.txt
+```
 
 ---
 
-## 5. Problemas de Arquivo
+## 5. File Issues
 
-### 5.1 Arquivo de Config não Encontrado
+### 5.1 Configuration File Not Found
 
-Sintoma:
-FileNotFoundError: [Errno 2] No such file or directory: 'config/config.yaml'
+Symptom:
+`FileNotFoundError: [Errno 2] No such file or directory: 'config/config.yaml'`
 
-Diagnostico:
+Diagnosis:
+```bash
 ls -la config/
 ls -la config/config.yaml
+```
 
-Solucöes:
+Solutions:
 
-Criar arquivo de config padrao:
+Create a default config file:
+```bash
 touch config/config.yaml
-Cole conteudo do exemplo no README.md
-
-Usar valores padrao programaticamente:
-config = load_config()
-if not config:
-    config = get_default_config()
+```
 
 ---
 
-### 5.2 Arquivo de Cache Corrompido
+### 5.2 Corrupted Cache File
 
-Sintoma:
-JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Symptom:
+`JSONDecodeError: Expecting value: line 1 column 1 (char 0)`
 
-Diagnostico:
-cat steam_deals_cache.json
-python -m json.tool steam_deals_cache.json
+Diagnosis:
+```bash
+cat cache/steam_deals_cache.json
+python -m json.tool cache/steam_deals_cache.json
+```
 
-Solucöes:
+Solutions:
 
-Limpar cache manualmente:
-rm steam_deals_cache.json
+Clear cache manually:
+```bash
+rm cache/steam_deals_cache.json
+```
 
-No codigo, tratar erro gracefulmente:
+Handle the error gracefully in code:
+```python
 try:
     with open(cache_file, 'r') as f:
         data = json.load(f)
 except json.JSONDecodeError:
-    print("Cache corrompido, usando fresh fetch")
+    print("Corrupted cache, using fresh fetch")
     data = None
+```
 
 ---
 
-### 5.3 Caminhos Relativos vs Absolutos
+### 5.3 Relative vs Absolute Paths
 
-Sintoma:
-FileNotFoundError: No such file or directory: 'config/config.yaml'
+Symptom:
+`FileNotFoundError: No such file or directory: 'config/config.yaml'`
 
-Solucao:
+Solution:
 
-Sempre usar Paths relativos ao script:
+Always use Paths relative to the script location:
+```python
 from pathlib import Path
 
-# Get diretório onde o script está localizado
 BASE_DIR = Path(__file__).resolve().parent.parent
 CONFIG_FILE = BASE_DIR / "config" / "config.yaml"
-CACHE_FILE = BASE_DIR / "steam_deals_cache.json"
+CACHE_FILE = BASE_DIR / "cache" / "steam_deals_cache.json"
+```
 
 ---
 
-## 6. Problemas da API Steam
+## 6. Steam API Issues
 
-### 6.1 API Offline/Mudanca de Endpoint
+### 6.1 API Offline/Endpoint Changes
 
-Sintoma:
-HTTPError: 404 Client Error: Not Found
+Symptom:
+`HTTPError: 404 Client Error: Not Found`
 
-Diagnostico:
-Testar endpoints manualmente:
+Diagnosis:
+Test endpoints manually:
+```bash
 curl "https://store.steampowered.com/api/featured/?cc=br"
 curl "https://store.steampowered.com/api/appdetails?appids=730"
+```
 
-Solucöes:
+Solutions:
 
-Usar fallback URL:
+Use fallback URL:
+```python
 FEATURED_URL_PRIMARY = "https://store.steampowered.com/api/featured/?cc=br"
 FEATURED_URL_FALLBACK = "https://api.steampowered.com/IEconService/GetFeaturedItems/v1"
 
 try:
     response = requests.get(FEATURED_URL_PRIMARY)
-except:
+except requests.RequestException:
     response = requests.get(FEATURED_URL_FALLBACK)
+```
 
-Verificar status Steam:
-https://steamstat.us/
-https://twitter.com/SteamSystems
+Check Steam server status:
+*   https://steamstat.us/
+*   https://twitter.com/SteamSystems
 
 ---
 
-### 6.2 Dados Inconsistentes/Parciais
+### 6.2 Inconsistent/Partial Data
 
-Sintoma:
-Algumas promocoes aparecem, outras nao
+Symptom:
+Some promotions appear while others are missing.
 
-Diagnostico:
-Log estrutura completa da resposta:
+Diagnosis:
+Log the full structure of the response:
+```python
 import json
 print(json.dumps(data, indent=2))
+```
 
-Solucöes:
+Solutions:
 
-Tratar dados faltantes com seguranca:
-def safe_get(data, key, default=None):
+Handle missing data safely:
+```python
+def safe_get(data, key_path, default=None):
     result = data
-    for k in key.split('.'):
+    for k in key_path.split('.'):
         if isinstance(result, dict):
             result = result.get(k, default)
         else:
             return default
     return result
 
-Uso:
+# Usage:
 discount = safe_get(item, 'percent_discount', 0)
+```
 
 ---
 
-### 6.3 JSON Response Malformado
+### 6.3 Malformed JSON Response
 
-Sintoma:
-JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2
+Symptom:
+`JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2`
 
-Diagnostico:
-Salvar raw response para inspecionar:
+Diagnosis:
+Save raw response to inspect:
+```bash
 curl "https://store.steampowered.com/api/featured/?cc=br" > response.json
 python -m json.tool response.json
+```
 
-Solucao:
+Solution:
 
-Tratar erro e logar resposta crua:
+Handle error and log raw response snippet:
+```python
 try:
     data = response.json()
 except json.JSONDecodeError as e:
-    print(f"Response content: {response.text[:500]}")
+    print(f"Response content snippet: {response.text[:500]}")
     print(f"JSON error: {e}")
     return None
+```
 
 ---
 
-## 7. Debug Avançado
+## 7. Advanced Debugging
 
-### 7.1 Habilitar Logs Verbosos
+### 7.1 Enable Verbose Logging
 
-Solucao:
-No inicio do main.py:
+Solution:
+At the beginning of `src/main.py`:
+```python
 import logging
 
 logging.basicConfig(
@@ -489,110 +572,112 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
+```
 
-Em requests:
+For detailed network debugging in `requests`:
+```python
 import http.client
 http.client.HTTPConnection.debuglevel = 1
+```
 
 ---
 
-### 7.2 Usando Debugger
+### 7.2 Using the Debugger
 
-Solucao:
+Solution:
 
-Usar pdb (Python Debugger):
+Use pdb (Python Debugger) by adding breakpoints directly:
+```python
 import pdb; pdb.set_trace()
-Colocar linha desejada para breakpoint
+```
 
-Comandos uteis:
-n - Proxima linha
-c - Continuar execucao
-s - Step into funcao
-l - Listar codigo
-p x - Print variavel x
-q - Quit debug
+Useful debugging commands:
+*   `n` - Next line
+*   `c` - Continue execution
+*   `s` - Step into function
+*   `l` - List code context
+*   `p x` - Print variable x
+*   `q` - Quit debugger
 
 ---
 
-### 7.3 Profiling de Performance
+### 7.3 Performance Profiling
 
-Solucao:
-Medir tempo de execucao:
+Solution:
+Measure execution runtime metrics:
+```bash
 python -m cProfile src/main.py > profile.out
+```
 
-Analisar resultados:
+Analyze profiling results:
+```bash
 python -m pstats profile.out
+```
 
 ---
 
-## 8. Ferramentas de Diagnostico
+## 8. Diagnostic Tools
 
-### Scripts Auxiliares
+### Auxiliary Scripts
 
-check_env.sh (Linux/Mac):
-
+`check_env.sh` (Linux/Mac):
+```bash
 #!/bin/bash
-echo "=== AMBIENTE ==="
+echo "=== ENVIRONMENT ==="
 python --version
 which python
 echo ""
 echo "=== VIRTUAL ENV ==="
-[ -f "venv/bin/activate" ] && echo "Venv existe" || echo "Venv NAO existe"
+[ -f "venv/bin/activate" ] && echo "Venv exists" || echo "Venv DOES NOT exist"
 echo ""
-echo "=== DEPENDENCIAS ==="
+echo "=== DEPENDENCIES ==="
 pip list | grep -E "requests|PyYAML"
 echo ""
-echo "=== ARQUIVOS DO PROJETO ==="
-ls -la src/*.py config/*.yaml 2>/dev/null || echo "Arquivos faltam!"
+echo "=== PROJECT FILES ==="
+ls -la src/*.py config/*.yaml 2>/dev/null || echo "Files are missing!"
 echo ""
-echo "=== TESTE IMPORT ==="
-python -c "import src.main; print('Imports OK')" 2>&1
+echo "=== IMPORT TEST ==="
+python -m src.main --help > /dev/null && echo "Imports OK" || echo "Imports FAILED"
+```
 
----
-
-check_env.bat (Windows):
-
+`check_env.bat` (Windows):
+```cmd
 @echo off
-echo === AMBIENTE ===
+echo === ENVIRONMENT ===
 python --version
 where python
 echo.
 echo === VIRTUAL ENV ===
 if exist venv\Scripts\activate (
-    echo Venv existe
+    echo Venv exists
 ) else (
-    echo Venv NAO existe
+    echo Venv DOES NOT exist
 )
 echo.
-echo === DEPENDENCIAS ===
+echo === DEPENDENCIES ===
 pip list | findstr /C:"requests" /C:"PyYAML"
 echo.
-echo === ARQUIVOS ===
+echo === PROJECT FILES ===
 dir src\*.py config\*.yaml /s
 echo.
-echo === TESTE IMPORT ===
-python -c "import src.main; print('Imports OK')"
+echo === IMPORT TEST ===
+python -m src.main --help
 pause
+```
 
----
-
-quick_test.py (Script de teste rapido):
-
+`quick_test.py` (Fast component validation script):
+```python
 #!/usr/bin/env python3
-Teste rápido dos componentes principais.
-
 import sys
-from pathlib import Path
 
-# Testar imports
 tests = [
-    ("fetcher", "from fetcher import fetch_featured_deals"),
-    ("parser", "from parser import extract_high_value_deals"),
-    ("cache", "from cache import save_cache, load_cache"),
-    ("reporter", "from reporter import display_cli"),
+    ("fetcher", "from src.fetcher import fetch_featured_deals"),
+    ("parser", "from src.parser import extract_all_deals"),
+    ("cache", "from src.cache import save_cache, load_cache"),
+    ("reporter", "from src.reporter import display_cli"),
 ]
 
-print("Testando imports...")
+print("Testing internal module imports...")
 all_pass = True
 for name, code in tests:
     try:
@@ -603,64 +688,77 @@ for name, code in tests:
         all_pass = False
 
 sys.exit(0 if all_pass else 1)
+```
 
 ---
 
-### Linhas de Comando uteis
+### Useful Command Lines
 
-Verificar dependencias quebradas:
+Check for broken dependencies:
+```bash
 pip check
+```
 
-Encontrar arquivos Python nao formatados:
+Find unformatted Python files:
+```bash
 find . -name "*.py" -type f | head -20
+```
 
-Contar linhas de codigo:
+Count total lines of code:
+```bash
 wc -l src/*.py
+```
 
-Buscar strings especificas:
+Find specific target tracking strings:
+```bash
 grep -rn "TODO" src/
 grep -rn "FIXME" src/
+```
 
-Encontrar arquivos grandes (pode ser cache):
+Locate oversized files (large cache assets):
+```bash
 du -sh * | sort -hr | head -10
+```
 
-Verificar estado Git:
+Verify Git tracking states:
+```bash
 git status
 git log --oneline -5
+```
 
 ---
 
-## FAQ Rápido
+## Quick FAQ
 
-P: Como verifico se a API Steam esta funcionando?
-R: curl "https://store.steampowered.com/api/featured/?cc=br"
+**Q: How do I verify if the Steam API is operational?**
+A: Run `curl -I "https://store.steampowered.com/api/featured/?cc=br"`
 
-P: Onde vejo logs de erro?
-R: Arquivo debug.log se habilitado, ou console padrao.
+**Q: Where can I review execution error logs?**
+A: Inside the generated `scanner.log` file or console output stream.
 
-P: Como limpo cache completo?
-R: rm -f steam_deals_cache.json deal_report.html
+**Q: How do I completely clear all compiled local assets?**
+A: Run `rm -rf cache/* reports/* scanner.log`
 
-P: Como reinstalo tudo do zero?
-R: 
+**Q: How do I perform a clean reinstall from scratch?**
+```bash
 deactivate
-rm -rf venv *.json *.html
+rm -rf venv cache/ reports/ scanner.log
 git reset --hard HEAD
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+```
 
-P: E se nada funcionar?
-R: Abra issue no GitHub com logs completos e output do check_env.sh
-
----
-
-## Historico de Atualizacao
-
-Data: 08 Jul 2026
-Versao: 1.0
-Mudanca: Versao inicial
+**Q: What if nothing works?**
+A: Open an issue on GitHub attaching full log logs and the output profile from `check_env.sh`.
 
 ---
 
-Ultima atualizacao: 08 Jul 2026
+## Update History
+
+*   **Date**: 08 Jul 2026
+*   **Version**: 1.1
+*   **Changes**: Migrated files to isolated `cache/` and `reports/` storage paths. Extended business filtering metrics.
+
+---
+Last update: 08 Jul 2026

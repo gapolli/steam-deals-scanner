@@ -1,6 +1,9 @@
 # Steam Deals Scanner Package
+
 """
-Monitor automatizado de promocoes na Steam com desconto >=80% ou jogos gratis.
+Steam Deals Scanner
+Automated CLI tracker for high-value Steam storefront promotions.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
+__author__ = "Gustavo Adrien Polli"

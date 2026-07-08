@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Steam Deals Report</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1b2838; color: #c7d5e0; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background-color: #171a21; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { color: #66c0f4; margin-top: 0; border-bottom: 2px solid #2a475e; padding-bottom: 10px; }
+        .meta { color: #8f98a0; font-size: 0.9em; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #2a475e; }
+        th { background-color: #2a475e; color: #fff; }
+        tr:hover { background-color: #242934; }
+        .badge { padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+        .badge-discount { background-color: #4c6b22; color: #a4d007; }
+        .badge-free { background-color: #b13737; color: #ffffff; }
+        .price-old { text-decoration: line-through; color: #8f98a0; }
+        .price-current { font-weight: bold; color: #a4d007; font-size: 1.1em; }
+        .btn-link { background-color: #214b6b; color: #66c0f4; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 0.9em; transition: 0.2s; }
+        .btn-link:hover { background-color: #66c0f4; color: #171a21; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Steam Deals Scanner — Relatório de Ofertas</h1>
+        <div class="meta">Atualizado em: 08/07/2026 15:53:44 | Filtro Aplicado: Maiores Descontos</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%">#</th>
+                    <th style="width: 45%">Nome do Jogo</th>
+                    <th style="width: 15%">Desconto</th>
+                    <th style="width: 12%">Preço Base</th>
+                    <th style="width: 13%">Preço Atual</th>
+                    <th style="width: 10%">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td>1</td>
+            <td><strong>NTE: Neverness to Everness</strong></td>
+            <td><span class="badge badge-free">100% OFF</span></td>
+            <td class="price-old">R$ 0.00</td>
+            <td class="price-current">GRÁTIS</td>
+            <td><a href="https://store.steampowered.com/api/appdetails?appids=4508340&fields=price_overview" target="_blank" class="btn-link">Ver na Steam ➔</a></td>
+        </tr>
+        
+        <tr>
+            <td>2</td>
+            <td><strong>Total War: WARHAMMER III</strong></td>
+            <td><span class="badge badge-discount">85% OFF</span></td>
+            <td class="price-old">R$ 249.90</td>
+            <td class="price-current">R$ 37.48</td>
+            <td><a href="https://store.steampowered.com/api/appdetails?appids=1142710&fields=price_overview" target="_blank" class="btn-link">Ver na Steam ➔</a></td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

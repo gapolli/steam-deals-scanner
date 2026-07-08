@@ -1,62 +1,83 @@
 # src/reporter.py
 import logging
 from datetime import datetime
+from pathlib import Path
 from typing import List, Dict, Any
 
 logger = logging.getLogger(__name__)
 
-def display_cli(deals: List[Dict[str, Any]]):
-    """Exibe a lista de promoções formatada diretamente no terminal de comandos."""
+BASE_DIR = Path(__file__).resolve().parent.parent
+REPORTS_DIR = BASE_DIR / "reports"
+
+def ensure_reports_dir() -> None:
+    if not REPORTS_DIR.exists():
+        try:
+            REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+            logger.debug(f"Reports directory successfully created at: {REPORTS_DIR}")
+        except Exception as e:
+            logger.error(f"Failed to create reports directory '{REPORTS_DIR}': {e}")
+
+def display_cli(deals: List[Dict[str, Any]]) -> None:
     print("\n" + "=" * 60)
-    print("JOGOS EM PROMOÇÃO (Grandes Descontos e Ofertas Steam)")
+    print("STEAM DISCOUNTS AND DEALS")
     print("=" * 60)
-    print(f"Data da Consulta: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"Total de jogos encontrados: {len(deals)}")
+    print(f"Scan Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Total deals found: {len(deals)}")
     print("-" * 60)
     
     if not deals:
-        print("Nenhuma oferta encontrada com os critérios atuais estabelecidos.")
+        print("No deals found matching the current criteria.")
         print("-" * 60)
         return
 
     for index, game in enumerate(deals, start=1):
         price_orig = f"R$ {game['original_price']:.2f}" if game['original_price'] is not None else "N/A"
-        price_final = f"R$ {game['final_price']:.2f}" if game['final_price'] > 0 else "GRÁTIS!"
+        price_final = f"R$ {game['final_price']:.2f}" if game['final_price'] > 0 else "FREE!"
         
-        print(f"{index}. {game['name']}")
-        print(f"   Desconto: {game['discount_percent']}% OFF")
-        print(f"   Preço Original: {price_orig} -> Preço Atual: {price_final}")
-        print(f"   Link da Loja: {game['url']}")
+        mega_tag = " [🔥 MEGA DEAL!]" if game.get("is_mega_deal") else ""
+        
+        print(f"{index}. {game['name']}{mega_tag}")
+        print(f"   Discount: {game['discount_percent']}% OFF")
+        print(f"   Original: {price_orig} -> Current: {price_final}")
+        print(f"   Store Link: {game['url']}")
         print("-" * 60)
 
-def generate_html_report(deals: List[Dict[str, Any]], output_filename: str):
-    """Gera um relatório HTML estático visualmente polido, limpo e moderno."""
+def generate_html_report(deals: List[Dict[str, Any]], output_filename: str) -> None:
+    ensure_reports_dir()
+    report_path = REPORTS_DIR / output_filename
     now_str = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
     
-    # Construção de linhas da tabela dinâmica via loops de strings para evitar dependências pesadas
     table_rows = ""
     for index, game in enumerate(deals, start=1):
         p_orig = f"R$ {game['original_price']:.2f}" if game['original_price'] is not None else "N/A"
-        p_final = f"R$ {game['final_price']:.2f}" if game['final_price'] > 0 else "GRÁTIS"
-        badge_class = "badge-free" if game['discount_percent'] == 100 else "badge-discount"
+        p_final = f"R$ {game['final_price']:.2f}" if game['final_price'] > 0 else "FREE"
+        
+        if game.get("is_mega_deal"):
+            badge_class = "badge-mega"
+            badge_text = f"{game['discount_percent']}% OFF 🔥"
+        elif game['discount_percent'] == 100:
+            badge_class = "badge-free"
+            badge_text = "FREE"
+        else:
+            badge_class = "badge-discount"
+            badge_text = f"{game['discount_percent']}% OFF"
         
         table_rows += f"""
         <tr>
             <td>{index}</td>
             <td><strong>{game['name']}</strong></td>
-            <td><span class="badge {badge_class}">{game['discount_percent']}% OFF</span></td>
+            <td><span class="badge {badge_class}">{badge_text}</span></td>
             <td class="price-old">{p_orig}</td>
             <td class="price-current">{p_final}</td>
-            <td><a href="{game['url']}" target="_blank" class="btn-link">Ver na Steam ➔</a></td>
+            <td><a href="{game['url']}" target="_blank" class="btn-link">View Store ➔</a></td>
         </tr>
         """
 
     if not deals:
-        table_rows = "<tr><td colspan='6' style='text-align:center;'>Nenhuma super promoção encontrada no momento.</td></tr>"
+        table_rows = "<tr><td colspan='6' style='text-align:center;'>No high value deals found at the moment.</td></tr>"
 
-    # Template HTML inline estruturado com CSS limpo e moderno embutido
     html_content = f"""<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Steam Deals Report</title>
@@ -71,7 +92,8 @@ def generate_html_report(deals: List[Dict[str, Any]], output_filename: str):
         tr:hover {{ background-color: #242934; }}
         .badge {{ padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }}
         .badge-discount {{ background-color: #4c6b22; color: #a4d007; }}
-        .badge-free {{ background-color: #b13737; color: #ffffff; }}
+        .badge-free {{ background-color: #2f68b1; color: #ffffff; }}
+        .badge-mega {{ background-color: #b13737; color: #ffffff; }}
         .price-old {{ text-decoration: line-through; color: #8f98a0; }}
         .price-current {{ font-weight: bold; color: #a4d007; font-size: 1.1em; }}
         .btn-link {{ background-color: #214b6b; color: #66c0f4; text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 0.9em; transition: 0.2s; }}
@@ -80,17 +102,17 @@ def generate_html_report(deals: List[Dict[str, Any]], output_filename: str):
 </head>
 <body>
     <div class="container">
-        <h1>Steam Deals Scanner — Relatório de Ofertas</h1>
-        <div class="meta">Atualizado em: {now_str} | Filtro Aplicado: Maiores Descontos</div>
+        <h1>Steam Deals Dashboard</h1>
+        <div class="meta">Last scan: {now_str}</div>
         <table>
             <thead>
                 <tr>
                     <th style="width: 5%">#</th>
-                    <th style="width: 45%">Nome do Jogo</th>
-                    <th style="width: 15%">Desconto</th>
-                    <th style="width: 12%">Preço Base</th>
-                    <th style="width: 13%">Preço Atual</th>
-                    <th style="width: 10%">Ação</th>
+                    <th style="width: 45%">Game Title</th>
+                    <th style="width: 15%">Discount</th>
+                    <th style="width: 12%">Base Price</th>
+                    <th style="width: 13%">Current Price</th>
+                    <th style="width: 10%">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -102,8 +124,8 @@ def generate_html_report(deals: List[Dict[str, Any]], output_filename: str):
 </html>
 """
     try:
-        with open(output_filename, "w", encoding="utf-8") as f:
+        with open(report_path, "w", encoding="utf-8") as f:
             f.write(html_content)
-        logger.info(f"Relatório visual gerado com sucesso: {output_filename}")
+        logger.info(f"HTML report successfully generated at reports/{output_filename}")
     except Exception as e:
-        logger.error(f"Falha ao salvar o arquivo de relatório HTML em {output_filename}: {e}")
+        logger.error(f"Failed to write HTML report to {report_path}: {e}")

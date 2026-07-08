@@ -2,42 +2,39 @@
 import pytest
 from unittest.mock import patch, mock_open
 import json
+from pathlib import Path
 
-# Importações dos módulos do nosso projeto
-from src.parser import normalize_game_item, extract_all_deals
+from src.parser import normalize_game_item
 from src.filter import filter_high_value_deals
-from src.cache import save_cache, load_cache
+from src.cache import load_cache, ensure_cache_dir
+from src.reporter import ensure_reports_dir
 
-# --- FIXTURES (Dados simulados de teste) ---
 @pytest.fixture
 def raw_steam_game():
-    """Simula um jogo vindo diretamente do payload bruto da Steam."""
     return {
         "id": 730,
         "name": "Counter-Strike 2",
         "discounted": True,
         "discount_percent": 85,
-        "original_price": 9990,  # R$ 99,90 em centavos
-        "final_price": 1498      # R$ 14,98 em centavos
+        "original_price": 9990,
+        "final_price": 1498
     }
 
 @pytest.fixture
-def normalized_games_list():
-    """Simula uma lista de jogos já processados pelo parser."""
+def mixed_games_list():
     return [
-        {"app_id": 10, "name": "Jogo Barato", "discount_percent": 85, "final_price": 15.0},
-        {"app_id": 20, "name": "Jogo No Limite", "discount_percent": 80, "final_price": 20.0},
-        {"app_id": 30, "name": "Jogo Desconto Baixo", "discount_percent": 40, "final_price": 45.0},
-        {"app_id": 40, "name": "Jogo Grátis", "discount_percent": 100, "final_price": 0.0}
+        {"app_id": 10, "name": "Cheap Deal", "discount_percent": 85, "final_price": 15.0},
+        {"app_id": 20, "name": "Expensive Deal", "discount_percent": 80, "final_price": 55.0},
+        {"app_id": 30, "name": "Low Discount Deal", "discount_percent": 40, "final_price": 12.0},
+        {"app_id": 40, "name": "Free Game", "discount_percent": 100, "final_price": 0.0},
+        {"app_id": 50, "name": "Mega Deal", "discount_percent": 95, "final_price": 5.0}
     ]
 
-
-# --- TESTES DO PARSER ---
 def test_normalize_game_item_converts_prices(raw_steam_game):
-    """Garante que os preços em centavos da Steam viram floats legíveis."""
-    # Definimos o template exatamente como ele é esperado no ambiente
     test_template = "https://steampowered.com{ID}&fields=price_overview"
+    
     result = normalize_game_item(raw_steam_game, url_template=test_template)
+    
     assert result is not None
     assert result["app_id"] == 730
     assert result["original_price"] == 99.90
@@ -45,44 +42,71 @@ def test_normalize_game_item_converts_prices(raw_steam_game):
     assert result["url"] == "https://steampowered.com730&fields=price_overview"
 
 def test_normalize_game_item_handles_invalid_data():
-    """Garante que o parser pula de forma segura dados corrompidos ou sem ID."""
-    broken_item = {"name": "Jogo Sem ID", "discounted": True}
+    broken_item = {"name": "Invalid Game", "discounted": True}
     assert normalize_game_item(broken_item) is None
 
-
-# --- TESTES DO FILTRO (Regras de Negócio) ---
-def test_filter_high_value_deals_applies_percentage(normalized_games_list):
-    """Garante que o filtro mantém apenas jogos >= 80% ou grátis."""
-    # Filtro de teste isolado simulando a regra de negócio padrão (80%)
-    results = filter_high_value_deals(normalized_games_list, min_discount=80, max_results=10)
+def test_filter_high_value_deals_respects_price_threshold(mixed_games_list):
+    results = filter_high_value_deals(
+        mixed_games_list, 
+        min_discount=80, 
+        max_price=40.0, 
+        include_free=True
+    )
     
-    # Devem passar: Jogo Barato (85%), Jogo No Limite (80%) e Jogo Grátis (100%)
-    assert len(results) == 3
+    game_names = [game["name"] for game in results]
+    assert "Expensive Deal" not in game_names
+    assert "Cheap Deal" in game_names
+
+def test_filter_high_value_deals_toggles_free_to_play(mixed_games_list):
+    results = filter_high_value_deals(
+        mixed_games_list, 
+        min_discount=80, 
+        max_price=100.0, 
+        include_free=False
+    )
     
-    # Garante que o "Jogo Desconto Baixo" (40%) foi descartado com sucesso
-    names = [game["name"] for game in results]
-    assert "Jogo Desconto Baixo" not in names
+    game_names = [game["name"] for game in results]
+    assert "Free Game" not in game_names
 
-def test_filter_high_value_deals_respects_max_results(normalized_games_list):
-    """Garante que o parâmetro max_results limita a saída corretamente."""
-    results = filter_high_value_deals(normalized_games_list, min_discount=10, max_results=2)
-    assert len(results) == 2
+def test_filter_high_value_deals_identifies_mega_deals(mixed_games_list):
+    results = filter_high_value_deals(
+        mixed_games_list, 
+        min_discount=80, 
+        max_price=100.0, 
+        include_free=True,
+        mega_deal_threshold=90
+    )
+    
+    mega_deal = next(game for game in results if game["name"] == "Mega Deal")
+    cheap_deal = next(game for game in results if game["name"] == "Cheap Deal")
+    
+    assert mega_deal["is_mega_deal"] is True
+    assert cheap_deal["is_mega_deal"] is False
 
-
-# --- TESTES DE INFRAESTRUTURA (Cache) ---
 @patch("src.cache.open", new_callable=mock_open)
 @patch("src.cache.Path.exists")
 def test_load_cache_returns_none_if_expired(mock_exists, mock_file):
-    """Garante que o sistema ignora o cache local se ele passou do tempo limite."""
     mock_exists.return_value = True
     
-    # Simula um arquivo de cache antigo salvo há muito tempo (timestamp = 0)
     expired_payload = json.dumps({
         "timestamp": 0,
         "data": {"games": []}
     })
     mock_file.return_value.read.return_value = expired_payload
     
-    # Tenta carregar exigindo que o cache tenha menos de 300 segundos
     result = load_cache("dummy_cache.json", refresh_interval=300)
     assert result is None
+
+@patch("src.cache.Path.mkdir")
+@patch("src.cache.Path.exists")
+def test_ensure_cache_dir_creates_folder_if_missing(mock_exists, mock_mkdir):
+    mock_exists.return_value = False
+    ensure_cache_dir()
+    mock_mkdir.assert_called_once_with(parents=True, exist_ok=True)
+
+@patch("src.reporter.Path.mkdir")
+@patch("src.reporter.Path.exists")
+def test_ensure_reports_dir_creates_folder_if_missing(mock_exists, mock_mkdir):
+    mock_exists.return_value = False
+    ensure_reports_dir()
+    mock_mkdir.assert_called_once_with(parents=True, exist_ok=True)

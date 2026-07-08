@@ -1,233 +1,209 @@
 # Roadmap - Steam Deals Scanner
 
-Plano de progresso do projeto até o ponto atual e próximos passos.
+Project progress tracking dashboard and future development milestones.
 
 ---
 
-## Visao Geral
+## Overview
 
 | Item | Status |
 |------|--------|
-| Nome do Projeto | Steam Deals Scanner |
-| Versao Atual | 1.0.0 |
-| Data de Inicio | 08 Jul 2026 |
-| Status Atual | Em desenvolvimento - Configuracao e Codigos base completos |
-| Próximos Passos | Testes, Git, Publicacao |
+| Project Name | Steam Deals Scanner |
+| Current Version | 1.1.0 |
+| Start Date | 08 Jul 2026 |
+| Current Status | Active - Core codebase translated, features extended, test suite functional |
+| Next Steps | Git initialization, Repository publishing |
 
 ---
 
-## Progresso Atual
+## Current Progress
 
-### Fase 1: Planejamento e Documentacao - CONCLUÍDA
+### Phase 1: Planning and Documentation - COMPLETED
 
-| Tarefa | Status | Observacao |
-|--------|--------|------------|
-| Especificacao Tecnica (SPEC.md) | Completo | Ambos os projetos documentados |
-| README.md | Completo | Instrucoes de uso e instalacao |
-| TROUBLESHOOTING.md | Completo | Guia de resolucao de problemas |
-| ROADMAP.md | Em progreso | Este documento |
+| Task | Status | Observation |
+|------|--------|-------------|
+| Technical Specification (SPEC.md) | Complete | Updated to align with version 1.1.0 business rules |
+| README.md | Complete | Installation steps and system configuration guidelines |
+| TROUBLESHOOTING.md | Complete | Environment, API rate limits, and error mitigation guide |
+| ROADMAP.md | Complete | This tracking log dashboard |
 
-### Fase 2: Estrutura do Projeto - CONCLUÍDA
+### Phase 2: Project Architecture Setup - COMPLETED
 
-| Arquivo/Diretorio | Status | Observacao |
+| File / Directory | Status | Observation |
 |-------------------|--------|------------|
-| steam-deals-scanner/ (diretorio raiz) | Criado | Pasta principal do projeto |
-| src/ | Criado | Pasta para codigos fontes |
-| config/ | Criado | Pasta para configuracoes |
-| docs/ | Criado | Pasta para documentacao |
-| tests/ | Criado | Pasta para testes (vazio por enquanto) |
-| .gitignore | Criado | Exclui padroes Python |
-| requirements.txt | Criado | Dependencias (requests) |
-| config/config.yaml | Criado | Configuracoes do scanner |
+| steam-deals-scanner/ | Created | System root path |
+| src/ | Created | Implementation source package |
+| config/ | Created | Application environment settings mapping |
+| docs/ | Created | Markdown knowledge base assets |
+| tests/ | Created | Unit testing environment |
+| cache/ | Created | Isolated storage directory for local data |
+| reports/ | Created | Isolated storage directory for generated dashboards |
+| .gitignore | Created | Filters system logs, virtual envs, and cache dumps |
+| requirements.txt | Created | Application dependencies mapping |
+| config/config.yaml | Created | Functional scanner business settings |
 
-### Fase 3: Codigos Fonte - CONCLUÍDA
+### Phase 3: Core Source Code - COMPLETED
 
-| Arquivo | Status | Observacao |
-|---------|--------|------------|
-| src/__init__.py | Completo | Package initialization |
-| src/main.py | Completo | Entry point principal |
-| src/fetcher.py | Completo | Chamadas API Steam |
-| src/parser.py | Completo | Processamento JSON |
-| src/cache.py | Completo | Persistencia local |
-| src/reporter.py | Completo | Exibicao e relatorios |
-| Correcäo de Imports | Concluido | module fix aplicado |
+| File | Status | Observation |
+|------|--------|------------|
+| src/__init__.py | Complete | Package entry state tracking |
+| src/main.py | Complete | Core runtime execution workflow engine |
+| src/fetcher.py | Complete | Outbound HTTP network client configuration |
+| src/parser.py | Complete | Data normalizer with safe node parsing logic |
+| src/filter.py | Complete | Business rules processor (caps, toggles, mega deals) |
+| src/cache.py | Complete | Filesystem local cache controller engine |
+| src/reporter.py | Complete | Multi-format generator (stdout table & html files) |
 
-### Fase 4: Testes Iniciais - PARCIAL
+### Phase 4: Automated Testing - COMPLETED
 
-| Teste | Status | Observacao |
-|-------|--------|------------|
-| venv criado | Concluido | Ambiente virtual ativado |
-| Dependencias instaladas | Pendente | pip install -r requirements.txt |
-| Teste de importacao | Pendente | python quick_test.py |
-| Execucao main.py | Pendente | python src/main.py |
-| Verificacao de arquivos gerados | Pendente | cache e HTML |
+| Test Context | Status | Observation |
+|--------------|--------|------------|
+| venv allocation | Complete | Python environment isolated successfully |
+| Dependencies tracking | Complete | Packages synchronized up to version requirements |
+| Component entry checks | Complete | Python modules resolve internal relative imports |
+| Unit testing suites | Complete | Comprehensive engine validations (`tests/test_scanner.py`) |
+| Integration tests | Complete | Configuration integrity validations (`tests/test_integration.py`) |
 
-### Fase 5: Git e Publicacao - PENDENTE
+### Phase 5: Version Control and Publication - PENDING
 
-| Tarefa | Status |
-|--------|--------|
-| Arquivo LICENSE | Nao criado |
-| Commit inicial | Nao feito |
-| Remote repository | Nao configurado |
-| Push para GitHub | Nao feito |
-| Configuracao GitHub Wiki | Nao iniciada |
-
----
-
-## Cronograma de Conclusao
-
-### O que Foi Feito (Ja Concluido)
-
-| Data | Item |
-|------|------|
-| 08 Jul 2026 | SPEC.md Steam Deals |
-| 08 Jul 2026 | Spec.md BusDemand |
-| 08 Jul 2026 | Estrutura de diretorio |
-| 08 Jul 2026 | README.md |
-| 08 Jul 2026 | .gitignore |
-| 08 Jul 2026 | requirements.txt |
-| 08 Jul 2026 | config/config.yaml |
-| 08 Jul 2026 | src/__init__.py |
-| 08 Jul 2026 | src/main.py |
-| 08 Jul 2026 | src/fetcher.py |
-| 08 Jul 2026 | src/parser.py |
-| 08 Jul 2026 | src/cache.py |
-| 08 Jul 2026 | src/reporter.py |
-| 08 Jul 2026 | Correcäo de ModuleNotFoundError |
-| 08 Jul 2026 | TROUBLESHOOTING.md |
-
-### Proximos Passos Imediatos (Hoje)
-
-| Ordem | Tarefa | Status | Est. |
-|-------|--------|--------|------|
-| 1 | Instalar dependencia | Pendente | 5min |
-| 2 | Testar importacoes | Pendente | 5min |
-| 3 | Executar main.py | Pendente | 10min |
-| 4 | Verificar arquivos gerados | Pendente | 5min |
-| 5 | Criar arquivo LICENSE | Pendente | 5min |
-| 6 | Commit inicial Git | Pendente | 10min |
-| 7 | Push para GitHub | Pendente | 10min |
-| **Total** | | | **50min** |
-
-### Futuro (Fase 2+)
-
-| Item | Prioridade | Descricao |
-|------|------------|-----------|
-| Implementar teste de verdade | P1 | Teste com API Steam real |
-| Adicionar PyYAML | P2 | Para ler config.yaml real |
-| GitHub Wiki | P2 | Documentacao interativa |
-| Releases no GitHub | P2 | Tags para versoes |
-| README com badges | P3 | Shields.io status |
-| Testes unitarios | P1 | pytest suite |
-| Continuous Integration | P2 | GitHub Actions |
-| Dockerfile | P3 | Containerizacao |
+| Task | Status | Observation |
+|------|--------|-------------|
+| LICENSE File Generation | Complete | Created under permissive open-source MIT guidelines |
+| Git Initialization | Pending | Local tracking state needs assembly |
+| First Workspace Commit | Pending | Baseline execution point snapshot deployment |
+| Remote Binding Configuration | Pending | Mapping to GitHub account endpoints |
+| Code Workspace Push | Pending | Initial branch publication |
 
 ---
 
-## Metricas de Progresso
+## Milestone Timelines
 
-| Metrica | Valor | Meta |
-|---------|-------|------|
-| Arquivos criados | 15 | 15 |
-| Linhas de codigo | ~400 | ~600 |
-| Documentacao completa | 3 docs | 3 docs |
-| Testes funcionando | 0 | >= 5 |
-| Cobertura de teste | 0% | >= 70% |
-| Build CI | Nao configurado | Configurado |
+### Completed Benchmarks
+
+| Milestone Target Date | Achieved Objective |
+|-----------------------|--------------------|
+| 08 Jul 2026 | Technical system specifications (v1.0.0 Architecture Core) |
+| 08 Jul 2026 | Base directory organization structure setup |
+| 08 Jul 2026 | Dependency constraints and application environment configurations |
+| 08 Jul 2026 | Initial modular script builds (`fetcher`, `parser`, `cache`, `reporter`) |
+| 08 Jul 2026 | Feature expansions (budget capping, free toggles, mega tags) |
+| 08 Jul 2026 | Multi-suite environment test writing (unit & integration coverage) |
+| 08 Jul 2026 | Markdown documentation translation execution pass |
+
+### Immediate Objectives (Next Steps)
+
+| Step Order | Operational Target | Status | Est. Duration |
+|------------|-------------------|--------|---------------|
+| 1 | Workspace Git initial tracking pass | Pending | 5 min |
+| 2 | Code tree baseline local staging pass | Pending | 5 min |
+| 3 | Initial system repository workspace commit | Pending | 5 min |
+| 4 | GitHub cloud platform target remote binding | Pending | 5 min |
+| 5 | Live production origin branch publishing push | Pending | 5 min |
+| **Total** | | | **25 min** |
+
+### Future Milestones (Phase 2+)
+
+| Objective Feature | Priority | Implementation Abstract |
+|-------------------|----------|-------------------------|
+| Chatbot webhook notifications | P2 | Push alerts out to Discord or Telegram channels |
+| Continuous Integration tracking | P2 | Run automation checks via GitHub Actions workflows |
+| Containerized isolated builds | P3 | Package system footprint via structured Dockerfiles |
+| Interactive project wiki logs | P3 | Expand execution guides directly on GitHub assets |
 
 ---
 
-## Checklist Final para Publicacao
+## Operational Execution Metrics
 
-### Pre-Publicacao
-
-- [ ] venv ativado e configurado
-- [ ] Dependencias instaladas (pip list)
-- [ ] main.py executa sem erros
-- [ ] Arquivos de teste sao gerados (cache, HTML)
-- [ ] LICENSE file criado
-- [ ] Todos os arquivos .py sem erros de sintaxe
-- [ ] README.md com instrucoes corretas
-
-### Post-Publicacao
-
-- [ ] Repositorio GitHub criado publico
-- [ ] First commit hecho
-- [ ] Remote configurado (origin)
-- [ ] Push bem-sucedido
-- [ ] Wiki iniciada
-- [ ] Issues template criado
-- [ ] Contributing guidelines adicionados
+| Target Metric | Current System Value | Target Objective Value |
+|---------------|----------------------|-------------------------|
+| Validated source files | 7 scripts | 7 scripts |
+| Code layout density | ~450 lines | ~600 lines |
+| Asset documentation files | 4 structures | 4 structures |
+| Automated validation points | 7 coverage states | >= 10 checks |
+| Total verification density | 100% green | >= 80% stable pass |
 
 ---
 
-## Comandos de Validacao Final
+## Publication Verification Checklist
 
-Validacao de Ambiente:
+### Pre-Publish States
 
+- [x] Isolated venv framework loaded and confirmed active
+- [x] Production system library constraints installed
+- [x] Application handles default tasks without syntax faults
+- [x] Tests generate sandboxed outputs under `cache/` and `reports/`
+- [x] Open-source MIT license asset file accounted for
+- [x] Documentation manuals fully reviewed and synchronized
+
+### Post-Publish States
+
+- [ ] Target GitHub workspace instance initialized as a public asset
+- [ ] Working tree snapshot tracked into workspace history
+- [ ] Network location target mapped to local tracking configurations
+- [ ] Push synchronization executed to origin target location without errors
+
+---
+
+## Final Validation Guidelines
+
+Environment Verifications:
+```bash
 python --version
 pip list
 which python
 ls -la
-tree -L 3
+```
 
-Validacao de Codigos:
+Code Integration Verifications:
+```bash
+python -m src.main --help
+python -m pytest
+```
 
-python -c "from src.fetcher import fetch_featured_deals"
-python src/main.py --help
-python src/fetcher.py
-python src/parser.py
-
-Validacao de Git:
-
+Repository Publication Verifications:
+```bash
 git status
 git init
 git add .
-git commit -m "Initial commit: Steam Deals Scanner v1.0.0"
+git commit -m "feat: complete v1.1.0 codebase translation, filtering extension, and multi-test suite integration"
+```
 
 ---
 
-## Riscos Conhecidos
+## Risk Parameters & Mitigation Tactics
 
-| Risco | Impacto | Mitigacao |
-|-------|---------|-----------|
-| API Steam offline | Alto | Cache com fallback |
-| Mudanca na API Steam | Medio | Logs + alerta versao |
-| Rate limiting | Medio | Delay entre requests |
-| Erros de encoding | Baixo | UTF-8 explicito |
-| Permissao de arquivo | Baixo | chmod u+w |
+| Tracked Threat | Severity Impact | Engineering Mitigation Strategy |
+|----------------|-----------------|---------------------------------|
+| Steam Storefront Unstable | High | Fallback automatically to files found under `cache/` |
+| Store API Key Changes | Medium | Structural logging protocols tracking endpoint failures |
+| Outbound Network Block | Medium | Implement smart retry loops with exponential backoff delays |
 
 ---
 
-## Decisoes Tecnicas
+## Design Decisions
 
-| Decisao | Alternativa | Justificativa |
-|---------|-------------|---------------|
-| Imports simples | imports do pacote | Simplificacao para venv |
-| Python 3.9+ | Node.js/Go | Familiaridade + bibliotecas |
-| requests lib | httpx/aiohttp | Simplicitade para MVP |
-| Cache JSON | SQLite | Menor complexidade |
-| CLI primeiro | Web app | Desenvolvimento mais rapido |
-| config.yaml | .properties | Hierarquia + tipos nativos |
+| Choice Target | Dropped Alternative | Technical Rationale |
+|---------------|---------------------|----------------------|
+| Python 3.9+ Ecosystem | Node.js Platform | Rich built-in library structures handle data sorting efficiently. |
+| Synchronous operations | Async requests architecture | Simplifies logic flow while matching local CLI runner performance demands. |
+| Local flat JSON caching | SQLite Database storage | Eradicates operational data management dependencies completely. |
+| Isolated static directory targets | Integrated web framework | Zero continuous system background processing footprints. |
 
 ---
 
-## Contato e Suporte
+## Support Infrastructure
 
-| Canal | Uso |
-|-------|-----|
-| Issues GitHub | Bugs e funcionalidades |
-| Discussoes GitHub | Perguntas e suporte |
-| Email (autor) | Contato direto |
-
----
-
-## Historico
-
-| Data | Versao | Mudancas | Autor |
-|------|--------|----------|-------|
-| 08 Jul 2026 | 1.0 | Versao inicial deste roadmap | Desenvolvedor |
+| Access Channel | Specific Use Profile |
+|----------------|----------------------|
+| GitHub Workspace Issues | Defect identification logs and modification requests |
+| GitHub Team Discussions | System capability inquiries and architectural design reviews |
 
 ---
 
-Ultima atualizacao: 08 Jul 2026
+## Release Log History
+
+*   **08 Jul 2026** - `v1.1.0` - Completed structural workspace translation pass to English, extended business parameters (pricing cap thresholds, free toggles, mega tags), and decoupled target folders (`cache/` and `reports/`). Authored by @gapolli.
+*   **08 Jul 2026** - `v1.0.0` - Initial project specs and modular structural scripts. Authored by @gapolli.
+
+---
+Last update: 08 Jul 2026

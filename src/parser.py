@@ -5,12 +5,6 @@ from typing import List, Dict, Any, Optional
 logger = logging.getLogger(__name__)
 
 def safe_get(data: Any, key_path: str, default: Any = None) -> Any:
-    """
-    Navega de forma segura por dicionários aninhados usando chaves separadas por pontos.
-    Evita que o programa quebre com KeyError caso a API altere sua estrutura.
-    
-    Exemplo: safe_get(item, 'price_overview.discount_percent', 0)
-    """
     result = data
     for key in key_path.split('.'):
         if isinstance(result, dict):
@@ -45,7 +39,6 @@ def normalize_game_item(item: Dict[str, Any], url_template: str = None) -> Optio
     if not url_template:
         url_template = "https://steampowered.com{ID}&fields=price_overview"
     
-    # Substituição direta do marcador
     game_url = url_template.replace("{ID}", str(app_id))
 
     return {
@@ -59,17 +52,9 @@ def normalize_game_item(item: Dict[str, Any], url_template: str = None) -> Optio
     }
 
 def extract_all_deals(raw_json: Dict[str, Any], url_template: str = None) -> List[Dict[str, Any]]:
-    """
-    Varre as principais categorias e coleções de listas contidas no JSON da API da Steam,
-    reunindo e normalizando todos os registros encontrados.
-    
-    :param raw_json: Resposta bruta da API da Steam.
-    :return: Lista contendo todos os jogos mapeados de forma plana.
-    """
     normalized_games = []
-    seen_ids = set() # Evita duplicidade se o mesmo jogo estiver listado em mais de uma vitrine
+    seen_ids = set()
     
-    # Seções clássicas que contêm promoções e destaques na API featured
     target_sections = [
         "large_capsules", 
         "exclusive_deals", 
@@ -82,7 +67,6 @@ def extract_all_deals(raw_json: Dict[str, Any], url_template: str = None) -> Lis
     for section in target_sections:
         items_list = raw_json.get(section, [])
         if not isinstance(items_list, list):
-            # Tratamento caso uma seção venha em formato inesperado (ex: dicionário ou nulo)
             continue
             
         for item in items_list:
@@ -93,5 +77,5 @@ def extract_all_deals(raw_json: Dict[str, Any], url_template: str = None) -> Lis
                     seen_ids.add(game_id)
                     normalized_games.append(normalized)
                     
-    logger.info(f"Parsing concluído. Total de {len(normalized_games)} jogos mapeados com sucesso.")
+    logger.info(f"Extraction complete. Mapped {len(normalized_games)} unique items cleanly.")
     return normalized_games

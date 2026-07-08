@@ -1,93 +1,97 @@
 # Steam Deals Scanner
-## Especificação Técnica do Projeto v1.0
+## Technical Specification v1.1.0
 
 ---
 
-## 1. Visão Geral
+## 1. Overview
 
-| Campo          | Valor                               |
+| Field          | Value                               |
 |----------------|-------------------------------------|
-| Nome do Projeto| Steam Deals Scanner                 |
-| Descrição      | Monitorar promoções ≥80% e jogos grátis na Steam |
-| Estado         | Planejamento (Pronto para desenvolvimento) |
-| Duração Estimada| 6-8 horas (MVP)                    |
-| Stack Tecnológica| Python 3.9+                        |
-| Licença        | MIT                                 |
+| Project Name   | Steam Deals Scanner                 |
+| Description   | Automatically monitor Steam deals ≥80% and free games |
+| Status         | Ready for deployment                |
+| Estimated Time | 6-8 hours (MVP Core)                |
+| Tech Stack     | Python 3.9+                        |
+| License        | MIT                                 |
 
 ---
 
-## 2. Objetivo
+## 2. Objective
 
-Monitorar automaticamente as APIs públicas da Steam para identificar:
-- Jogos gratuitos por tempo limitado
-- Jogos com desconto ≥80%
-- Ofertas exclusivas e destaque
+Automatically monitor public Steam Store APIs to track, isolate, and filter:
+- Limited-time free-to-own games
+- Deep discount deals matching or exceeding 80%
+- Exclusive regional featured storefront offers
 
-E notificar ao usuário via interface web/CLI + exportação HTML.
-
----
-
-## 3. Escopo - Funcionalidades Inclusas (MVP)
-
-| ID | Funcionalidade                          | Prioridade |
-|----|----------------------------------------|------------|
-| F01| Fetch de featured deals da Steam       | P0         |
-| F02| Parsing de JSON para extrair app_id, nome, desconto | P0 |
-| F03| Filtro por % de desconto configurável (default 80%) | P0 |
-| F04| Exibição em terminal (lista formatada) | P0         |
-| F05| Cache local em JSON (offline)          | P1         |
-| F06| Relatório HTML exportável              | P1         |
-| F07| Links diretos para páginas da Steam    | P0         |
-| F08| Timestamp de cada deal (quando foi capturado) | P1 |
+Deliver compiled results instantly to the user via a terminal CLI layout and an isolated static HTML dashboard.
 
 ---
 
-## 4. Escopo - Funcionalidades Exclusas (Fase 2+)
+## 3. Scope - Included Features (v1.1.0 Architecture)
 
-| ID | Funcionalidade              | Justificativa              |
-|----|----------------------------|----------------------------|
-| E01| Web scraping alternativo    | API atual funcional        |
-| E02| Integração Telegram/Discord | Complexidade fora scope    |
-| E03| Autenticação Steam          | Não necessária             |
-| E04| Histórico persistente em DB | Cache JSON suficiente      |
-| E05| Monitoramento contínuo (daemon) | Execução manual OK     |
----
-
-## 5. Arquitetura
-
-Componentes Principais:
-
-1. fetcher.py: Chamadas HTTP para Steam API
-2. parser.py: Transformação JSON -> objetos Python
-3. filter.py: Lógica de filtro por desconto
-4. cache.py: Persistência local simples
-5. reporter.py: Geração HTML/CLI output
-
-Diagrama de Fluxo:
-
-[Start] -> [Config Load]
-    -> [Fetch Featured API]
-    -> {Success?} -> [Yes: Parse JSON]
-                 -> [No: Load Cache]
-    -> {Has Cache?} -> [Yes: Parse]
-                   -> [No: Display Empty]
-    -> [Filter >= 80% Discount]
-    -> [Save New Cache]
-    -> [Display CLI Output]
-    -> [Generate HTML Report]
-    -> [End]
+| ID  | Feature                                 | Priority | Description |
+|-----|-----------------------------------------|----------|-------------|
+| F01 | Fetch featured storefront categories    | P0       | Core network engine gathering raw API data. |
+| F02 | Structural JSON extraction              | P0       | Mapping and normalizing AppIDs, names, and pricing safely. |
+| F03 | Dynamic discount threshold filters     | P0       | Drops items that fall below target metrics (default 80%). |
+| F04 | Structured console output layout        | P0       | Terminal display with customized itemized spacing. |
+| F05 | Isolated local JSON data storage        | P1       | Saves valid API responses to avoid rate limits (`cache/`). |
+| F06 | Isolated HTML visual generator          | P1       | Outputs a modern static client dashboard (`reports/`). |
+| F07 | Permanent store link generation         | P0       | Automatically appends resolved API storefront URLs. |
+| F08 | Temporal validation logging             | P1       | Appends timestamps to tracks fresh data execution states. |
+| F09 | Maximum budget ceiling constraints      | P1       | Filters out high-cost editions via `max_price_threshold`. |
+| F10 | Free-to-Play toggle switches           | P1       | Includes or omits zero-price apps via `include_free_to_play`. |
+| F11 | Aggressive promotion highlight flags    | P2       | Attributes structural tags for massive drops (`highlight_mega_deal`). |
 
 ---
 
-## 6. Endpoints Steam Utilizados
+## 4. Scope - Excluded Features (Phase 2+)
 
-| Endpoint    | URL                                                    | Uso                                      |
+| ID  | Feature                     | Justification |
+|-----|-----------------------------|---------------|
+| E01 | Full alternative scraping   | Public store API is sufficient and reliable. |
+| E02 | Telegram/Discord webhooks   | Increases setup overhead beyond a local utility focus. |
+| E03 | Official Steam OAuth login  | Not required to read public store front promotions. |
+| E04 | Persistent SQL database engine | Static localized JSON structures require zero maintenance. |
+| E05 | Continuous daemon execution | Manual/cronjob task calls keep memory foot-print at zero. |
+
+---
+
+## 5. System Architecture
+
+Core Modular Blueprints:
+1. `fetcher.py`: Encapsulates HTTP clients, custom request headers, timeouts, and network retry cycles.
+2. `parser.py`: Decodes raw response structures into normalized flat list items using safe path traversals.
+3. `filter.py`: Executes strict business criteria (pricing caps, discount requirements, free switches).
+4. `cache.py`: Manages the filesystem-level persistence inside the isolated `cache/` directory.
+5. `reporter.py`: Drives visual output compilers across console layouts and files inside the `reports/` directory.
+
+Execution Flowchart:
+```text
+[Start] -> [Load config.yaml Parameters]
+    -> [Query Steam Store Endpoint]
+    -> {Connection Stable?} 
+         -> [Yes: Process Payload] -> [Save to cache/]
+         -> [No: Query Local cache/] -> {Valid Cached File?}
+                                          -> [Yes: Process File]
+                                          -> [No: Terminate with Warn]
+    -> [Run filter.py Business Rules]
+    -> [Compile stdout CLI Console view]
+    -> [Compile static dashboard inside reports/]
+    -> [End Execution Cycle]
+```
+
+---
+
+## 6. Target API Endpoints
+
+| Endpoint    | URL                                                    | Purpose                                  |
 |-------------|--------------------------------------------------------|------------------------------------------|
-| Featured    | https://store.steampowered.com/api/featured/?cc=br     | Lista de promoções destacadas regionais  |
-| AppDetails  | https://store.steampowered.com/api/appdetails?appids={ID}&fields=price_overview | Preços individuais por app |
+| Featured    | https://store.steampowered.com/api/featured/?cc=br     | Regional store showcase item lists       |
+| AppDetails  | https://steampowered.com{ID}&fields=price_overview | Deep data queries per unique AppID |
 
-Estrutura de Dados Esperada (Featured):
-
+Target Storefront JSON Schema Node Target Example:
+```json
 {
   "large_capsules": [
     {
@@ -95,147 +99,76 @@ Estrutura de Dados Esperada (Featured):
       "name": "Counter-Strike 2",
       "discounted": true,
       "discount_percent": 85,
-      "original_price": 999,
-      "final_price": 149,
-      "header_image": "https://cdn.akamai.steamstatic.com/..."
+      "original_price": 9990,
+      "final_price": 1498,
+      "header_image": "https://steamstatic.com..."
     }
-  ],
-  "exclusive_deals": [],
-  "small_capsules": []
+  ]
 }
+```
 
 ---
 
-## 7. Especificações Técnicas - Stack Tecnológico
+## 7. Technology Stack Specifications
 
-| Camada          | Tecnologia       | Versão   |
-|-----------------|------------------|----------|
-| Linguagem       | Python           | 3.9+     |
-| HTTP Client     | requests         | 2.31.0   |
-| Serialização    | built-in json    | 3.x      |
-| Data Time       | built-in datetime| 3.x      |
-| Template HTML   | Jinja2 (opcional)| 3.1+     |
+| Layer          | Technology       | Target Version |
+|----------------|------------------|----------------|
+| Core Runtime   | Python           | 3.9+           |
+| Network Client | requests         | 2.31.0         |
+| Serialization  | built-in json    | Native Standard|
+| Date Utilities | built-in datetime| Native Standard|
+| Data Structures| PyYAML           | 6.0.1          |
 
-Requisitos do Sistema:
-
-- CPU: 1 core
-- RAM: 256MB
-- Disk: 50MB
-- Network: HTTP(S) outbound
-- OS: Linux/macOS/Windows
-
-Dependências Externas:
-
-| Dependency        | Purpose                    | Criticality |
-|-------------------|----------------------------|-------------|
-| Steam API (public)| Fonte primária de dados    | P0          |
-| Python 3.9+       | Runtime                    | P0          |
-| requests library  | HTTP client                | P0          |
----
-
-## 8. Fluxo de Execução
-
-1. Inicio -> Carregar configuracao
-2. Buscar Featured API da Steam
-3. API respondeu com sucesso? 
-   - Sim: Parsear JSON dos dados recebidos
-   - Nao: Tentar carregar cache local
-4. Cache existe?
-   - Sim: Usar dados do cache
-   - Nao: Exibir mensagem de erro
-5. Filtrar jogos com desconto >= 80%
-6. Salvar novo cache em disco
-7. Exibir resultados no terminal
-8. Gerar relatorio HTML opcional
-9. Encerrar
+System Overhead Thresholds:
+- CPU Architecture: 1 Core Core Allocation
+- System Memory: 256MB RAM minimum
+- Disk Allocation: 50MB Storage limits
+- Operating System Support: Linux Environment / macOS Environment / Windows Environment
 
 ---
 
-## 9. Tratamento de Erros
+## 8. Error Handling Protocols
 
-| Cenario                    | Acao                          | Log Level  |
-|----------------------------|-------------------------------|------------|
-| API unavailable            | Fallback para cache local     | WARNING    |
-| JSON malformado            | Ignorar item, continuar       | ERROR      |
-| app_id invalido            | Silencioso skip               | DEBUG      |
-| Sem conexao internet       | Usar cache + aviso ao usuario | INFO       |
-| Rate limit detectado       | Esperar 60s, retry automatico | WARNING    |
-
----
-
-## 10. Cronograma de Desenvolvimento
-
-| Fase | Tarefa                       | Est.  | Status |
-|------|------------------------------|-------|--------|
-| 1    | Setup ambiente + deps        | 0.5h  | Box    |
-| 2    | Fetch + parser Steam API     | 2h    | Box    |
-| 3    | Sistema de filtro            | 0.5h  | Box    |
-| 4    | Cache local (JSON)           | 1h    | Box    |
-| 5    | Output CLI formatado         | 0.5h  | Box    |
-| 6    | Gerador de relatorio HTML    | 1h    | Box    |
-| 7    | Testes manuais + debug       | 1h    | Box    |
-| 8    | README + docs minimas        | 0.5h  | Box    |
-| TOTAL|                              | 7h    |        |
+| Target Scenario            | Corrective Response Mechanism | System Log Level |
+|----------------------------|-------------------------------|------------------|
+| Steam Storefront Unstable  | Fallback to localized cache storage immediately | WARNING          |
+| Incomplete/Malformed JSON  | Skip corrupted dictionary line, resume loop safely| ERROR            |
+| Outbound Network Intercept | Read local cache assets, print console notice   | INFO             |
+| Client Rate Limit Trigger  | Parse Retry header information, auto backoff wait| WARNING          |
 
 ---
 
-## 11. Riscos e Mitigacoes
+## 9. Design and Strategy Choices
 
-| Risco                       | Prob.  | Impacto | Mitigacao                    |
-|-----------------------------|--------|---------|------------------------------|
-| Steam API muda endpoint     | Baixa  | Critico | Logging + alerta de mudanca  |
-| Rate limiting por IP        | Media  | Alto    | Delay entre requests (5s)    |
-| Dados incompletos/parciais  | Baixa  | Medio   | Mostrar warning, exibir parcial|
-| Caracteres UTF-8 quebrados  | Baixa  | Baixo   | Encoding explicito utf-8     |
-| API offline temporariamente | Media  | Alto    | Cache + fallback automatico  |
-
----
-
-## 12. Critérios de Sucesso
-
-| Criterio          | Metrica                    | Status Atual  |
-|-------------------|----------------------------|---------------|
-| Conectividade     | API responde em <5s        | Validado      |
-| Parsing           | >95% items extraídos certo | Pendente      |
-| Desempenho        | <2s para 100 apps          | Pendente      |
-| Cache             | Persistencia funcional     | Pendente      |
-| UX                | Usuario entende resultados | Pendente      |
+| Chosen Strategy      | Rejected Alternative   | Architectural Justification |
+|----------------------|------------------------|-----------------------------|
+| Python 3.9+ Standard | Node.js Architecture  | Native library ecosystems fit parsing scripts cleaner. |
+| Synchronous requests | Asynchronous httpx     | Code remains straightforward, avoiding multi-thread weight. |
+| Flat JSON Files      | Local SQLite Instances | Keeps data portable with zero runtime configuration steps. |
+| Compiled Reports     | Flask Server Framework | Static deployment files allow fast offline file views. |
 
 ---
 
-## 13. Decisões de Design
+## 10. Glossary
 
-| Decisao              | Alternativa Rejeitada | Razao                                    |
-|----------------------|----------------------|------------------------------------------|
-| Python 3.9+          | Node.js              | Bibliotecas mais maduras para parsing    |
-| requests lib         | httpx/aiohttp        | Synchronous OK para MVP                  |
-| JSON cache           | SQLite               | Menor complexidade para ~100 registros   |
-| HTML estatico        | Flask web server     | Deploy zero-config                       |
-| CLI-first            | Web-only             | Desenvolvimento mais rapido              |
+| Term           | Architectural Definition                                 |
+|----------------|----------------------------------------------------------|
+| AppID          | Globally unique numerical game identifier on Steam.      |
+| Capsule        | Structural showcase item display metadata.               |
+| Featured Deals | API payload containing current regional highlights.      |
 
 ---
 
-## 14. Glossário
+## 11. Project References
 
-| Termo          | Definicao                                           |
-|----------------|-----------------------------------------------------|
-| AppID          | Identificador numerico unico na Steam               |
-| Capsule        | Cartao visual de jogo na featured page              |
-| Featured Deals | End-point Steam com promocoes em destaque           |
-| Discount Percent| Porcentagem de desconto (0-100)                    |
+- Steam Storefront API Docs: https://wiki.teamfortress.com/wiki/WebAPI
+- Steam DB Endpoint Tracker: https://steamlpc.github.io/steamdb-api/
 
 ---
 
-## 15. Referências
+## 12. Document Revision History
 
-- Steam Store API Docs: https://wiki.teamfortress.com/wiki/WebAPI
-- SteamDB API: https://steamlpc.github.io/steamdb-api/
-- API testada: https://store.steampowered.com/api/featured/?cc=br
-
----
-
-## 16. Histórico de Versões
-
-| Versao | Data        | Autor          | Mudancas             |
-|--------|-------------|----------------|----------------------|
-| 1.0    | 08 Jul 2026 | Desenvolvedor  | Especificacao inicial|
+| Version | Publication Date | Core Author | Modification Log |
+|---------|------------------|-------------|------------------|
+| 1.0     | 08 Jul 2026      | gapolli     | Baseline project spec sheet template. |
+| 1.1     | 08 Jul 2026      | gapolli     | Extended rules (capping, free switches, isolated dirs). |

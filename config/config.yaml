@@ -2,6 +2,9 @@ scanner:
   min_discount_percent: 80
   max_results: 100
   refresh_interval_seconds: 300
+  max_price_threshold: 40.00
+  include_free_to_play: true
+  highlight_mega_deal: 90
   
 steam_api:
   featured_url: "https://store.steampowered.com/api/featured/?cc=br"
