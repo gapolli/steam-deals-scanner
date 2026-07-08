@@ -32,12 +32,13 @@ env/
 *.swp
 *.swo
 
-# Cache e dados locais
+# Cache and local data
 cache/
 *.json
 steam_deals_cache.json
 output/
 reports/
+logs/
 
 # OS
 .DS_Store
