@@ -94,7 +94,7 @@ Symptom:
 
 Diagnosis:
 ```bash
-python presidential --version
+python --version
 ```
 
 Requirement: Python 3.9+ is mandatory.
@@ -553,9 +553,25 @@ except json.JSONDecodeError as e:
 
 ---
 
-## 7. Advanced Debugging
+## 7. Database & Supabase Integration Failures
 
-### 7.1 Enable Verbose Logging
+### 7.1 KeyError: 'original_price' or 'url' during Execution
+*   **Cause**: Incoming mock testing arrays or payload dictionaries are structured without matching required schemas.
+*   **Solution**: Ensure your raw mock structures match production data profiles exactly, passing valid fallback keys.
+
+### 7.2 HTTP 401/403 Unauthorized or 404 Not Found on Sync
+*   **Cause**: Invalid environment key values or misspelled URLs targeting root domains rather than subdomains.
+*   **Solution**: Run our automated isolation diagnostic tool directly from your project tree:
+    ```bash
+    python -m tools.quick_db_test
+    ```
+*   Ensure your `SUPABASE_URL` explicitly points to your dedicated host subdomain (`https://supabase.co`) without trailing path extensions.
+
+---
+
+## 8. Advanced Debugging
+
+### 8.1 Enable Verbose Logging
 
 Solution:
 At the beginning of `src/main.py`:
@@ -566,7 +582,7 @@ logging.basicConfig(
     level=logging.DEBUG,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('debug.log'),
+        logging.FileHandler('logs/debug.log'),
         logging.StreamHandler()
     ]
 )
@@ -582,7 +598,7 @@ http.client.HTTPConnection.debuglevel = 1
 
 ---
 
-### 7.2 Using the Debugger
+### 8.2 Using the Debugger
 
 Solution:
 
@@ -601,7 +617,7 @@ Useful debugging commands:
 
 ---
 
-### 7.3 Performance Profiling
+### 8.3 Performance Profiling
 
 Solution:
 Measure execution runtime metrics:
@@ -616,7 +632,7 @@ python -m pstats profile.out
 
 ---
 
-## 8. Diagnostic Tools
+## 9. Diagnostic Tools
 
 ### Auxiliary Scripts
 
@@ -631,10 +647,10 @@ echo "=== VIRTUAL ENV ==="
 [ -f "venv/bin/activate" ] && echo "Venv exists" || echo "Venv DOES NOT exist"
 echo ""
 echo "=== DEPENDENCIES ==="
-pip list | grep -E "requests|PyYAML"
+pip list | grep -E "requests|PyYAML|pytest"
 echo ""
 echo "=== PROJECT FILES ==="
-ls -la src/*.py config/*.yaml 2>/dev/null || echo "Files are missing!"
+ls -la src/*.py config/*.yaml tools/*.py 2>/dev/null || echo "Files are missing!"
 echo ""
 echo "=== IMPORT TEST ==="
 python -m src.main --help > /dev/null && echo "Imports OK" || echo "Imports FAILED"
@@ -655,17 +671,17 @@ if exist venv\Scripts\activate (
 )
 echo.
 echo === DEPENDENCIES ===
-pip list | findstr /C:"requests" /C:"PyYAML"
+pip list | findstr /C:"requests" /C:"PyYAML" /C:"pytest"
 echo.
 echo === PROJECT FILES ===
-dir src\*.py config\*.yaml /s
+dir src\*.py config\*.yaml tools\*.py /s
 echo.
 echo === IMPORT TEST ===
 python -m src.main --help
 pause
 ```
 
-`quick_test.py` (Fast component validation script):
+`quick_db_test.py` (Fast component validation script inside `tools/`):
 ```python
 #!/usr/bin/env python3
 import sys
@@ -674,6 +690,7 @@ tests = [
     ("fetcher", "from src.fetcher import fetch_featured_deals"),
     ("parser", "from src.parser import extract_all_deals"),
     ("cache", "from src.cache import save_cache, load_cache"),
+    ("database", "from src.database import upload_deals_to_supabase"),
     ("reporter", "from src.reporter import display_cli"),
 ]
 
@@ -734,15 +751,15 @@ git log --oneline -5
 A: Run `curl -I "https://store.steampowered.com/api/featured/?cc=br"`
 
 **Q: Where can I review execution error logs?**
-A: Inside the generated `scanner.log` file or console output stream.
+A: Inside the generated `logs/scanner.log` file or console output stream.
 
 **Q: How do I completely clear all compiled local assets?**
-A: Run `rm -rf cache/* reports/* scanner.log`
+A: Run `rm -rf cache/* reports/* logs/*`
 
 **Q: How do I perform a clean reinstall from scratch?**
 ```bash
 deactivate
-rm -rf venv cache/ reports/ scanner.log
+rm -rf venv cache/ reports/ logs/
 git reset --hard HEAD
 python -m venv venv
 source venv/bin/activate
@@ -750,15 +767,15 @@ pip install -r requirements.txt
 ```
 
 **Q: What if nothing works?**
-A: Open an issue on GitHub attaching full log logs and the output profile from `check_env.sh`.
+A: Open an issue on GitHub attaching full log traces and the output profile from `check_env.sh`.
 
 ---
 
 ## Update History
 
 *   **Date**: 08 Jul 2026
-*   **Version**: 1.1
-*   **Changes**: Migrated files to isolated `cache/` and `reports/` storage paths. Extended business filtering metrics.
+*   **Version**: 1.2
+*   **Changes**: Migrated data arrays to isolated `cache/`, `reports/`, and `logs/` folders. Added specific cloud Supabase REST transaction guidelines.
 
 ---
 Last update: 08 Jul 2026

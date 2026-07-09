@@ -4,12 +4,11 @@ Automated monitor for Steam promotions with discount >=80% or free games.
 
 ## Features
 
-- Monitor promotions: Automatically checks public Steam APIs
-- Smart filtering: Only shows games with >=80% discount or free status
-- Custom constraints: Limits results by maximum budget price threshold
-- Offline cache: Local results saved dynamically for offline lookups
-- Multiple formats: Outputs directly to terminal and structured HTML reports
-- Zero complex dependencies: Built purely with Python and standard libraries
+- **Automated Cloud Run**: Executes completely serverless once a day via GitHub Actions.
+- **PostgreSQL Cloud Sync**: Transmits compiled high-value rows directly into a Supabase instance.
+- **Smart Filtering**: Evaluates games based on minimum discounts, maximum budget limits, and free switches.
+- **Offline Cache**: Preserves local states dynamically under the `cache/` directory to avoid rate limits.
+- **Multiple Formats**: Outputs directly to terminal and structured static HTML dashboards under `reports/`.
 
 ## Installation
 
@@ -42,16 +41,30 @@ pip install -r requirements.txt
 
 (Optional) Configure parameters inside `config/config.yaml`
 
+## Environment Variables Configuration
+
+To enable cloud persistence syncing with your Supabase database, export these parameters into your active terminal shell session:
+
+```bash
+export SUPABASE_URL="YOUR_SUPABASE_URL"
+export SUPABASE_KEY="YOUR_SUPABASE_ANON_KEY"
+```
+
 ## Basic Usage
 
 Run the scanner orchestrator:
 ```bash
-python src/main.py
+python -m src.main
 ```
 
 Run with custom configuration files:
 ```bash
-python src/main.py --config=config/custom_config.yaml
+python -m src.main --config=config/custom_config.yaml
+```
+
+Run the standalone database connectivity validation tool:
+```bash
+python -m tools.quick_db_test
 ```
 
 ### Output Example
@@ -74,18 +87,25 @@ Total deals found: 3
 
 ```text
 steam-deals-scanner/
+├── .github/
+│   └── workflows/
+│       └── scanner.yml        # GitHub Actions cronjob automation rule
 ├── cache/
 │   └── steam_deals_cache.json # Isolated cache storage
 ├── config/
 │   └── config.yaml            # Default configurations
 ├── docs/
+│   ├── API_DOCS.md            # Steam storefront endpoint documentation
 │   ├── SPEC.md                # Technical specifications
 │   └── TROUBLESHOOTING.md     # Error resolution guide
+├── logs/
+│   └── scanner.log            # Isolated execution system log files
 ├── reports/
 │   └── deal_report.html       # Isolated HTML reports
 ├── src/
 │   ├── __init__.py
 │   ├── cache.py               # Cache management
+│   ├── database.py            # Supabase cloud persistence link
 │   ├── fetcher.py             # Steam API network handler
 │   ├── filter.py              # Business logic filters
 │   ├── main.py                # Main orchestrator entry point
@@ -95,6 +115,8 @@ steam-deals-scanner/
 │   ├── __init__.py
 │   ├── test_integration.py    # Configuration integration tests
 │   └── test_scanner.py        # Expanded unit testing suite
+├── tools/
+│   └── quick_db_test.py       # Live connection smoke testing utility
 ├── .gitignore
 ├── LICENSE
 └── requirements.txt
@@ -143,4 +165,4 @@ Contributing:
 
 ## License
 
-Distributed under the MIT License. See `[LICENSE](LICENSE)` for more information.
+Distributed under the MIT License. See `LICENSE` for more information.

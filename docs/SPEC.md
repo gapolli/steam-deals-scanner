@@ -1,5 +1,5 @@
 # Steam Deals Scanner
-## Technical Specification v1.1.0
+## Technical Specification v1.2.0
 
 ---
 
@@ -8,7 +8,7 @@
 | Field          | Value                               |
 |----------------|-------------------------------------|
 | Project Name   | Steam Deals Scanner                 |
-| Description   | Automatically monitor Steam deals ≥80% and free games |
+| Description    | Automatically monitor Steam deals ≥80% and free games |
 | Status         | Ready for deployment                |
 | Estimated Time | 6-8 hours (MVP Core)                |
 | Tech Stack     | Python 3.9+                        |
@@ -23,11 +23,11 @@ Automatically monitor public Steam Store APIs to track, isolate, and filter:
 - Deep discount deals matching or exceeding 80%
 - Exclusive regional featured storefront offers
 
-Deliver compiled results instantly to the user via a terminal CLI layout and an isolated static HTML dashboard.
+Deliver compiled results instantly to the user via a terminal CLI layout, an isolated static HTML dashboard, and synchronized cloud PostgreSQL instances.
 
 ---
 
-## 3. Scope - Included Features (v1.1.0 Architecture)
+## 3. Scope - Included Features (v1.2.0 Architecture)
 
 | ID  | Feature                                 | Priority | Description |
 |-----|-----------------------------------------|----------|-------------|
@@ -38,22 +38,23 @@ Deliver compiled results instantly to the user via a terminal CLI layout and an 
 | F05 | Isolated local JSON data storage        | P1       | Saves valid API responses to avoid rate limits (`cache/`). |
 | F06 | Isolated HTML visual generator          | P1       | Outputs a modern static client dashboard (`reports/`). |
 | F07 | Permanent store link generation         | P0       | Automatically appends resolved API storefront URLs. |
-| F08 | Temporal validation logging             | P1       | Appends timestamps to tracks fresh data execution states. |
+| F08 | Temporal validation logging             | P1       | Appends timestamps to track fresh data execution states under `logs/`. |
 | F09 | Maximum budget ceiling constraints      | P1       | Filters out high-cost editions via `max_price_threshold`. |
 | F10 | Free-to-Play toggle switches           | P1       | Includes or omits zero-price apps via `include_free_to_play`. |
 | F11 | Aggressive promotion highlight flags    | P2       | Attributes structural tags for massive drops (`highlight_mega_deal`). |
+| F12 | Cloud Relational Database Sync          | P1       | Streams refined deal rows directly to a remote Supabase instance via REST API. |
+| F13 | Automated Workflow Orchestration        | P1       | Executes serverless scans once a day at 00:00 UTC via GitHub Actions. |
 
 ---
 
-## 4. Scope - Excluded Features (Phase 2+)
+## 4. Scope - Excluded Features (Phase 3+)
 
 | ID  | Feature                     | Justification |
 |-----|-----------------------------|---------------|
 | E01 | Full alternative scraping   | Public store API is sufficient and reliable. |
-| E02 | Telegram/Discord webhooks   | Increases setup overhead beyond a local utility focus. |
+| E02 | Telegram/Discord webhooks   | Increases setup overhead beyond a local or direct database push focus. |
 | E03 | Official Steam OAuth login  | Not required to read public store front promotions. |
-| E04 | Persistent SQL database engine | Static localized JSON structures require zero maintenance. |
-| E05 | Continuous daemon execution | Manual/cronjob task calls keep memory foot-print at zero. |
+| E04 | Continuous daemon execution | Serverless scheduled cron execution paths keep processing costs at zero. |
 
 ---
 
@@ -63,21 +64,22 @@ Core Modular Blueprints:
 1. `fetcher.py`: Encapsulates HTTP clients, custom request headers, timeouts, and network retry cycles.
 2. `parser.py`: Decodes raw response structures into normalized flat list items using safe path traversals.
 3. `filter.py`: Executes strict business criteria (pricing caps, discount requirements, free switches).
-4. `cache.py`: Manages the filesystem-level persistence inside the isolated `cache/` directory.
-5. `reporter.py`: Drives visual output compilers across console layouts and files inside the `reports/` directory.
+4. `database.py`: Transmits database payloads safely to remote Supabase endpoints using environment injection tokens.
+5. `cache.py` / `reporter.py`: Manages the filesystem-level persistence inside isolated local directories (`cache/`, `reports/`, `logs/`).
 
 Execution Flowchart:
 ```text
-[Start] -> [Load config.yaml Parameters]
+[GitHub Actions Schedule (00:00 UTC)] -> [Load Environment Secrets]
     -> [Query Steam Store Endpoint]
     -> {Connection Stable?} 
          -> [Yes: Process Payload] -> [Save to cache/]
          -> [No: Query Local cache/] -> {Valid Cached File?}
                                           -> [Yes: Process File]
-                                          -> [No: Terminate with Warn]
+                                          -> [No: Terminate Workflow]
     -> [Run filter.py Business Rules]
-    -> [Compile stdout CLI Console view]
-    -> [Compile static dashboard inside reports/]
+    -> [Compile stdout CLI Console View]
+    -> [Compile Static Dashboard File inside reports/]
+    -> [Post Rows securely via REST API to Supabase PostgreSQL Instance]
     -> [End Execution Cycle]
 ```
 
@@ -115,12 +117,11 @@ Target Storefront JSON Schema Node Target Example:
 |----------------|------------------|----------------|
 | Core Runtime   | Python           | 3.9+           |
 | Network Client | requests         | 2.31.0         |
-| Serialization  | built-in json    | Native Standard|
-| Date Utilities | built-in datetime| Native Standard|
-| Data Structures| PyYAML           | 6.0.1          |
+| Data Structuring| PyYAML           | 6.0.1          |
+| Testing Engine  | pytest           | 8.2.2          |
 
 System Overhead Thresholds:
-- CPU Architecture: 1 Core Core Allocation
+- CPU Architecture: 1 Core Virtual Environment Runner
 - System Memory: 256MB RAM minimum
 - Disk Allocation: 50MB Storage limits
 - Operating System Support: Linux Environment / macOS Environment / Windows Environment
@@ -135,6 +136,7 @@ System Overhead Thresholds:
 | Incomplete/Malformed JSON  | Skip corrupted dictionary line, resume loop safely| ERROR            |
 | Outbound Network Intercept | Read local cache assets, print console notice   | INFO             |
 | Client Rate Limit Trigger  | Parse Retry header information, auto backoff wait| WARNING          |
+| Supabase Auth Token Defect | Print fallback notification snippet, finish logs gracefully | WARNING          |
 
 ---
 
@@ -146,6 +148,7 @@ System Overhead Thresholds:
 | Synchronous requests | Asynchronous httpx     | Code remains straightforward, avoiding multi-thread weight. |
 | Flat JSON Files      | Local SQLite Instances | Keeps data portable with zero runtime configuration steps. |
 | Compiled Reports     | Flask Server Framework | Static deployment files allow fast offline file views. |
+| REST Database API Hooks| Native psycopg2 drivers| Communicates via native web ports without bundling binary compilation assets. |
 
 ---
 
@@ -154,8 +157,9 @@ System Overhead Thresholds:
 | Term           | Architectural Definition                                 |
 |----------------|----------------------------------------------------------|
 | AppID          | Globally unique numerical game identifier on Steam.      |
-| Capsule        | Structural showcase item display metadata.               |
+| Capsule        | Structural storefront showcase item display metadata.               |
 | Featured Deals | API payload containing current regional highlights.      |
+| Upsert         | Database mutation policy merging fields on duplicate collisions. |
 
 ---
 
@@ -171,4 +175,5 @@ System Overhead Thresholds:
 | Version | Publication Date | Core Author | Modification Log |
 |---------|------------------|-------------|------------------|
 | 1.0     | 08 Jul 2026      | gapolli     | Baseline project spec sheet template. |
-| 1.1     | 08 Jul 2026      | gapolli     | Extended rules (capping, free switches, isolated dirs). |
+| 1.1     | 08 Jul 2026      | gapolli     | Extended filtering metrics rules (price caps, toggles). |
+| 1.2     | 08 Jul 2026      | gapolli     | Added automated crons, isolated directories, and Supabase hooks. |

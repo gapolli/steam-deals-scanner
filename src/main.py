@@ -1,6 +1,7 @@
 # src/main.py
 import argparse
 import logging
+import os
 import sys
 from pathlib import Path
 import yaml
@@ -10,6 +11,7 @@ from src.fetcher import fetch_featured_deals
 from src.parser import extract_all_deals
 from src.filter import filter_high_value_deals
 from src.reporter import display_cli, generate_html_report
+from src.database import upload_deals_to_supabase
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = BASE_DIR / "config" / "config.yaml"
@@ -18,9 +20,15 @@ def setup_logging(level_str: str, log_file: str) -> None:
     level = getattr(logging, level_str.upper(), logging.INFO)
     log_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     
+    logs_dir = BASE_DIR / "logs"
+    if not logs_dir.exists():
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        
+    log_path = logs_dir / Path(log_file).name
+    
     logging.root.handlers = []
     handlers = [
-        logging.FileHandler(BASE_DIR / log_file, encoding="utf-8"),
+        logging.FileHandler(log_path, encoding="utf-8"),
         logging.StreamHandler(sys.stdout)
     ]
     logging.basicConfig(level=level, format=log_format, handlers=handlers)
@@ -60,7 +68,7 @@ def main() -> None:
         log_file=log_cfg.get("file", "scanner.log")
     )
     logger = logging.getLogger("src.main")
-    logger.info("Starting Steam Deals Scanner v1.1.0 engine orchestration...")
+    logger.info("Starting Steam Deals Scanner v1.2.0 engine orchestration...")
 
     cache_file = output_cfg.get("cache_file", "steam_deals_cache.json")
     refresh_interval = scanner_cfg.get("refresh_interval_seconds", 300)
@@ -100,6 +108,15 @@ def main() -> None:
         
     html_report_name = output_cfg.get("html_report", "deal_report.html")
     generate_html_report(filtered_deals, html_report_name)
+    
+    # Reads cloud parameters safely from system environment parameters
+    supabase_url = os.environ.get("SUPABASE_URL")
+    supabase_key = os.environ.get("SUPABASE_KEY")
+    
+    if supabase_url and supabase_key:
+        upload_deals_to_supabase(filtered_deals, supabase_url, supabase_key)
+    else:
+        logger.info("Supabase credentials not found in environment variables. Database sync skipped.")
     
     logger.info("System execution framework finished successfully.")
 

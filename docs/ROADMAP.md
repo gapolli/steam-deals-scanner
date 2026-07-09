@@ -9,10 +9,10 @@ Project progress tracking dashboard and future development milestones.
 | Item | Status |
 |------|--------|
 | Project Name | Steam Deals Scanner |
-| Current Version | 1.1.0 |
+| Current Version | 1.2.0 |
 | Start Date | 08 Jul 2026 |
-| Current Status | Active - Core codebase translated, features extended, test suite functional |
-| Next Steps | Git initialization, Repository publishing |
+| Current Status | Active - Cloud sync enabled, workspace sanitized, 11 tests green |
+| Next Steps | Version control staging snapshot update |
 
 ---
 
@@ -22,9 +22,10 @@ Project progress tracking dashboard and future development milestones.
 
 | Task | Status | Observation |
 |------|--------|-------------|
-| Technical Specification (SPEC.md) | Complete | Updated to align with version 1.1.0 business rules |
+| Technical Specification (SPEC.md) | Complete | Updated to align with version 1.2.0 cloud business rules |
 | README.md | Complete | Installation steps and system configuration guidelines |
-| TROUBLESHOOTING.md | Complete | Environment, API rate limits, and error mitigation guide |
+| TROUBLESHOOTING.md | Complete | Environment, API rate limits, and Supabase error guide |
+| API_DOCS.md | Complete | Documented Steam categories and price endpoints contracts |
 | ROADMAP.md | Complete | This tracking log dashboard |
 
 ### Phase 2: Project Architecture Setup - COMPLETED
@@ -32,13 +33,16 @@ Project progress tracking dashboard and future development milestones.
 | File / Directory | Status | Observation |
 |-------------------|--------|------------|
 | steam-deals-scanner/ | Created | System root path |
+| .github/workflows/scanner.yml | Created | GitHub Actions automated cron definition asset |
 | src/ | Created | Implementation source package |
 | config/ | Created | Application environment settings mapping |
 | docs/ | Created | Markdown knowledge base assets |
-| tests/ | Created | Unit testing environment |
+| tests/ | Created | Unit and integration testing environment |
+| tools/ | Created | Isolated storage directory for helper scripts |
 | cache/ | Created | Isolated storage directory for local data |
+| logs/ | Created | Isolated storage directory for local execution traces |
 | reports/ | Created | Isolated storage directory for generated dashboards |
-| .gitignore | Created | Filters system logs, virtual envs, and cache dumps |
+| .gitignore | Created | Refined filter rules preventing tracking leaks |
 | requirements.txt | Created | Application dependencies mapping |
 | config/config.yaml | Created | Functional scanner business settings |
 
@@ -51,8 +55,9 @@ Project progress tracking dashboard and future development milestones.
 | src/fetcher.py | Complete | Outbound HTTP network client configuration |
 | src/parser.py | Complete | Data normalizer with safe node parsing logic |
 | src/filter.py | Complete | Business rules processor (caps, toggles, mega deals) |
+| src/database.py | Complete | Supabase PostgreSQL REST connection interface link |
 | src/cache.py | Complete | Filesystem local cache controller engine |
-| src/reporter.py | Complete | Multi-format generator (stdout table & html files) |
+| src/reporter.py | Complete | Multi-format generator (stdout table & html reports) |
 
 ### Phase 4: Automated Testing - COMPLETED
 
@@ -61,18 +66,17 @@ Project progress tracking dashboard and future development milestones.
 | venv allocation | Complete | Python environment isolated successfully |
 | Dependencies tracking | Complete | Packages synchronized up to version requirements |
 | Component entry checks | Complete | Python modules resolve internal relative imports |
-| Unit testing suites | Complete | Comprehensive engine validations (`tests/test_scanner.py`) |
-| Integration tests | Complete | Configuration integrity validations (`tests/test_integration.py`) |
+| Unit testing suites | Complete | 10 memory mock assertions (`tests/test_scanner.py`) |
+| Integration tests | Complete | 1 file structure syntax check (`tests/test_integration.py`) |
 
-### Phase 5: Version Control and Publication - PENDING
+### Phase 5: Version Control and Publication - COMPLETED (Sprint 2 Scope)
 
 | Task | Status | Observation |
 |------|--------|-------------|
 | LICENSE File Generation | Complete | Created under permissive open-source MIT guidelines |
-| Git Initialization | Pending | Local tracking state needs assembly |
-| First Workspace Commit | Pending | Baseline execution point snapshot deployment |
-| Remote Binding Configuration | Pending | Mapping to GitHub account endpoints |
-| Code Workspace Push | Pending | Initial branch publication |
+| Git Initialization | Complete | Repository active and synchronized with remote location |
+| Workspace Sanity Purge | Complete | Flushed local logs and accidental report file tracking leaks |
+| Environment Secret Binding | Complete | Injected server tokens via secure environment parameters |
 
 ---
 
@@ -88,25 +92,17 @@ Project progress tracking dashboard and future development milestones.
 | 08 Jul 2026 | Initial modular script builds (`fetcher`, `parser`, `cache`, `reporter`) |
 | 08 Jul 2026 | Feature expansions (budget capping, free toggles, mega tags) |
 | 08 Jul 2026 | Multi-suite environment test writing (unit & integration coverage) |
-| 08 Jul 2026 | Markdown documentation translation execution pass |
+| 08 Jul 2026 | Complete structure translation pass to English |
+| 08 Jul 2026 | Purged file tracking leaks and added `tools/` helper layout |
+| 08 Jul 2026 | Implemented automated single-day schedule rules via GitHub Actions |
+| 08 Jul 2026 | Connected relational database persistence layer with Supabase API hooks |
+| 08 Jul 2026 | Expanded test framework array coverage to 11 green tests |
 
-### Immediate Objectives (Next Steps)
-
-| Step Order | Operational Target | Status | Est. Duration |
-|------------|-------------------|--------|---------------|
-| 1 | Workspace Git initial tracking pass | Pending | 5 min |
-| 2 | Code tree baseline local staging pass | Pending | 5 min |
-| 3 | Initial system repository workspace commit | Pending | 5 min |
-| 4 | GitHub cloud platform target remote binding | Pending | 5 min |
-| 5 | Live production origin branch publishing push | Pending | 5 min |
-| **Total** | | | **25 min** |
-
-### Future Milestones (Phase 2+)
+### Future Milestones (Phase 3+)
 
 | Objective Feature | Priority | Implementation Abstract |
 |-------------------|----------|-------------------------|
 | Chatbot webhook notifications | P2 | Push alerts out to Discord or Telegram channels |
-| Continuous Integration tracking | P2 | Run automation checks via GitHub Actions workflows |
 | Containerized isolated builds | P3 | Package system footprint via structured Dockerfiles |
 | Interactive project wiki logs | P3 | Expand execution guides directly on GitHub assets |
 
@@ -116,11 +112,11 @@ Project progress tracking dashboard and future development milestones.
 
 | Target Metric | Current System Value | Target Objective Value |
 |---------------|----------------------|-------------------------|
-| Validated source files | 7 scripts | 7 scripts |
-| Code layout density | ~450 lines | ~600 lines |
-| Asset documentation files | 4 structures | 4 structures |
-| Automated validation points | 7 coverage states | >= 10 checks |
-| Total verification density | 100% green | >= 80% stable pass |
+| Validated source files | 8 scripts | 8 scripts |
+| Code layout density | ~550 lines | ~600 lines |
+| Asset documentation files | 5 structures | 5 structures |
+| Automated validation points | 11 coverage states | 11 checks |
+| Total verification density | 100% green | 100% stable pass |
 
 ---
 
@@ -131,15 +127,16 @@ Project progress tracking dashboard and future development milestones.
 - [x] Isolated venv framework loaded and confirmed active
 - [x] Production system library constraints installed
 - [x] Application handles default tasks without syntax faults
-- [x] Tests generate sandboxed outputs under `cache/` and `reports/`
+- [x] Tests generate sandboxed outputs under `cache/`, `reports/`, and `logs/`
 - [x] Open-source MIT license asset file accounted for
+- [x] Standalone smoke test tool validates live database write transactions
 - [x] Documentation manuals fully reviewed and synchronized
 
 ### Post-Publish States
 
-- [ ] Target GitHub workspace instance initialized as a public asset
-- [ ] Working tree snapshot tracked into workspace history
-- [ ] Network location target mapped to local tracking configurations
+- [x] Target GitHub workspace instance initialized as a public asset
+- [x] Staging sanitation rules updated inside `.gitignore` files
+- [x] Remote secure workflow secrets deployed for automation pipelines
 - [ ] Push synchronization executed to origin target location without errors
 
 ---
@@ -163,9 +160,8 @@ python -m pytest
 Repository Publication Verifications:
 ```bash
 git status
-git init
 git add .
-git commit -m "feat: complete v1.1.0 codebase translation, filtering extension, and multi-test suite integration"
+git commit -m "feat: complete v1.2.0 automated workflow cronjobs, supabase persistence integration, and 11 green tests"
 ```
 
 ---
@@ -177,6 +173,7 @@ git commit -m "feat: complete v1.1.0 codebase translation, filtering extension, 
 | Steam Storefront Unstable | High | Fallback automatically to files found under `cache/` |
 | Store API Key Changes | Medium | Structural logging protocols tracking endpoint failures |
 | Outbound Network Block | Medium | Implement smart retry loops with exponential backoff delays |
+| Database Token Exposure | Critical | Isolate keys away from source tracking via environment params |
 
 ---
 
@@ -188,6 +185,7 @@ git commit -m "feat: complete v1.1.0 codebase translation, filtering extension, 
 | Synchronous operations | Async requests architecture | Simplifies logic flow while matching local CLI runner performance demands. |
 | Local flat JSON caching | SQLite Database storage | Eradicates operational data management dependencies completely. |
 | Isolated static directory targets | Integrated web framework | Zero continuous system background processing footprints. |
+| REST Database API endpoints | Relational SQL drivers | Eradicates compiling native library constraints in cloud run pipelines. |
 
 ---
 
@@ -202,7 +200,8 @@ git commit -m "feat: complete v1.1.0 codebase translation, filtering extension, 
 
 ## Release Log History
 
-*   **08 Jul 2026** - `v1.1.0` - Completed structural workspace translation pass to English, extended business parameters (pricing cap thresholds, free toggles, mega tags), and decoupled target folders (`cache/` and `reports/`). Authored by @gapolli.
+*   **08 Jul 2026** - `v1.2.0` - Deployed daily automation pipelines on GitHub Actions. Extended database sync mechanisms with cloud Supabase REST structures. Sandboxed testing data across isolated file systems (`cache/`, `reports/`, `logs/`). Expanded test suite coverage array matrix to 11 assertions. Authored by @gapolli.
+*   **08 Jul 2026** - `v1.1.0` - Completed structural workspace translation pass to English, extended business parameters (pricing cap thresholds, free toggles, mega tags). Authored by @gapolli.
 *   **08 Jul 2026** - `v1.0.0` - Initial project specs and modular structural scripts. Authored by @gapolli.
 
 ---

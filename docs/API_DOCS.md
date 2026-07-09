@@ -10,10 +10,10 @@ Reference guide for the public Steam Store API endpoints utilized by the Steam D
 
 Fetches current featured deals, regional highlights, and promotional banners from the Steam storefront.
 
-*   **URL**: `https://store.steampowered.com/`
+*   **URL**: `https://store.steampowered.com/api/featured/`
 *   **Method**: `GET`
 *   **Headers**: 
-    *   `User-Agent`: `SteamDealsScanner/1.0.0 (CLI Tool; Gaming Community Project)`
+    *   `User-Agent`: `SteamDealsScanner/1.2.0 (CLI Tool; Gaming Community Project)`
 *   **Query Parameters**:
     *   `cc` (Optional/Recommended): ISO country code (e.g., `br` for Brazil) to enforce regional currency constraints (BRL) and local catalog pricing rules.
 
@@ -58,7 +58,7 @@ The endpoint returns a nested structure divided into storefront capsule sections
 
 Alternative granular lookup endpoint utilized to pull detailed pricing specs for individual applications.
 
-*   **URL**: `https://store.steampowered.com/`
+*   **URL**: `https://store.steampowered.com/api/appdetails`
 *   **Method**: `GET`
 *   **Query Parameters**:
     *   `appids` (Required): Target numerical AppID token.
