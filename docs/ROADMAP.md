@@ -9,9 +9,9 @@ Project progress tracking dashboard and future development milestones.
 | Item | Status |
 |------|--------|
 | Project Name | Steam Deals Scanner |
-| Current Version | 1.2.0 |
+| Current Version | 1.3.0 |
 | Start Date | 08 Jul 2026 |
-| Current Status | Active - Cloud sync enabled, workspace sanitized, 11 tests green |
+| Current Status | Active - Multi-channel alerts live, 11 tests green |
 | Next Steps | Version control staging snapshot update |
 
 ---
@@ -22,7 +22,7 @@ Project progress tracking dashboard and future development milestones.
 
 | Task | Status | Observation |
 |------|--------|-------------|
-| Technical Specification (SPEC.md) | Complete | Updated to align with version 1.2.0 cloud business rules |
+| Technical Specification (SPEC.md) | Complete | Updated to align with version 1.3.0 reactive broadcasting rules |
 | README.md | Complete | Installation steps and system configuration guidelines |
 | TROUBLESHOOTING.md | Complete | Environment, API rate limits, and Supabase error guide |
 | API_DOCS.md | Complete | Documented Steam categories and price endpoints contracts |
@@ -69,7 +69,7 @@ Project progress tracking dashboard and future development milestones.
 | Unit testing suites | Complete | 10 memory mock assertions (`tests/test_scanner.py`) |
 | Integration tests | Complete | 1 file structure syntax check (`tests/test_integration.py`) |
 
-### Phase 5: Version Control and Publication - COMPLETED (Sprint 2 Scope)
+### Phase 5: Version Control, Database and Cloud Broadcasting - COMPLETED
 
 | Task | Status | Observation |
 |------|--------|-------------|
@@ -77,6 +77,8 @@ Project progress tracking dashboard and future development milestones.
 | Git Initialization | Complete | Repository active and synchronized with remote location |
 | Workspace Sanity Purge | Complete | Flushed local logs and accidental report file tracking leaks |
 | Environment Secret Binding | Complete | Injected server tokens via secure environment parameters |
+| Supabase Row-Level Policy | Complete | Enabled public inserts and updates via RLS constraints |
+| Make Scenario Routing | Complete | Real-time broadcast setup for Telegram, Discord, and Slack |
 
 ---
 
@@ -97,13 +99,14 @@ Project progress tracking dashboard and future development milestones.
 | 08 Jul 2026 | Implemented automated single-day schedule rules via GitHub Actions |
 | 08 Jul 2026 | Connected relational database persistence layer with Supabase API hooks |
 | 08 Jul 2026 | Expanded test framework array coverage to 11 green tests |
+| 09 Jul 2026 | Configured event-driven Make (Integromat) routing scenario [v1.3.0] |
+| 09 Jul 2026 | Deployed functional real-time bots for Telegram, Discord, and Slack |
 
-### Future Milestones (Phase 3+)
+### Future Milestones (Phase 4+)
 
 | Objective Feature | Priority | Implementation Abstract |
 |-------------------|----------|-------------------------|
-| Chatbot webhook notifications | P2 | Push alerts out to Discord or Telegram channels |
-| Containerized isolated builds | P3 | Package system footprint via structured Dockerfiles |
+| Containerized isolated builds | P2 | Package system footprint via structured Dockerfiles |
 | Interactive project wiki logs | P3 | Expand execution guides directly on GitHub assets |
 
 ---
@@ -137,6 +140,7 @@ Project progress tracking dashboard and future development milestones.
 - [x] Target GitHub workspace instance initialized as a public asset
 - [x] Staging sanitation rules updated inside `.gitignore` files
 - [x] Remote secure workflow secrets deployed for automation pipelines
+- [x] Live notifications confirmed on Telegram, Discord, and Slack channels
 - [ ] Push synchronization executed to origin target location without errors
 
 ---
@@ -161,7 +165,7 @@ Repository Publication Verifications:
 ```bash
 git status
 git add .
-git commit -m "feat: complete v1.2.0 automated workflow cronjobs, supabase persistence integration, and 11 green tests"
+git commit -m "feat: complete v1.3.0 reactive cloud broadcasting, supabase database sync, and 11 green tests"
 ```
 
 ---
@@ -186,6 +190,7 @@ git commit -m "feat: complete v1.2.0 automated workflow cronjobs, supabase persi
 | Local flat JSON caching | SQLite Database storage | Eradicates operational data management dependencies completely. |
 | Isolated static directory targets | Integrated web framework | Zero continuous system background processing footprints. |
 | REST Database API endpoints | Relational SQL drivers | Eradicates compiling native library constraints in cloud run pipelines. |
+| Reactive Make Routing | In-app notification engine | Decouples notification channels from the core Python parser script weight. |
 
 ---
 
@@ -200,9 +205,10 @@ git commit -m "feat: complete v1.2.0 automated workflow cronjobs, supabase persi
 
 ## Release Log History
 
+*   **09 Jul 2026** - `v1.3.0` - Implemented event-driven cloud broadcasting via Make (Integromat). Validated live production alerts on Telegram Bot. Structured pipeline integrations for Discord and Slack webhooks. Updated schema configurations for public Row-Level Security policies. Authored by @gapolli.
 *   **08 Jul 2026** - `v1.2.0` - Deployed daily automation pipelines on GitHub Actions. Extended database sync mechanisms with cloud Supabase REST structures. Sandboxed testing data across isolated file systems (`cache/`, `reports/`, `logs/`). Expanded test suite coverage array matrix to 11 assertions. Authored by @gapolli.
 *   **08 Jul 2026** - `v1.1.0` - Completed structural workspace translation pass to English, extended business parameters (pricing cap thresholds, free toggles, mega tags). Authored by @gapolli.
 *   **08 Jul 2026** - `v1.0.0` - Initial project specs and modular structural scripts. Authored by @gapolli.
 
 ---
-Last update: 08 Jul 2026
+Last update: 09 Jul 2026

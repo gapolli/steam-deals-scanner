@@ -6,9 +6,10 @@ Automated monitor for Steam promotions with discount >=80% or free games.
 
 - **Automated Cloud Run**: Executes completely serverless once a day via GitHub Actions.
 - **PostgreSQL Cloud Sync**: Transmits compiled high-value rows directly into a Supabase instance.
+- **Multi-Channel Notifications**: Real-time broadcast orchestration to Telegram, Discord, and Slack channels via Make (Integromat).
 - **Smart Filtering**: Evaluates games based on minimum discounts, maximum budget limits, and free switches.
 - **Offline Cache**: Preserves local states dynamically under the `cache/` directory to avoid rate limits.
-- **Multiple Formats**: Outputs directly to terminal and structured static HTML dashboards under `reports/`.
+- **Multiple Formats**: Outputs directly to terminal, structured static HTML dashboards under `reports/`, and cloud targets.
 
 ## Installation
 

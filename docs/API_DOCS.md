@@ -13,7 +13,7 @@ Fetches current featured deals, regional highlights, and promotional banners fro
 *   **URL**: `https://store.steampowered.com/api/featured/`
 *   **Method**: `GET`
 *   **Headers**: 
-    *   `User-Agent`: `SteamDealsScanner/1.2.0 (CLI Tool; Gaming Community Project)`
+    *   `User-Agent`: `SteamDealsScanner/1.3.0 (CLI Tool; Gaming Community Project)`
 *   **Query Parameters**:
     *   `cc` (Optional/Recommended): ISO country code (e.g., `br` for Brazil) to enforce regional currency constraints (BRL) and local catalog pricing rules.
 

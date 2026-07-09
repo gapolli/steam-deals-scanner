@@ -288,7 +288,7 @@ Pass it to `requests.get(proxies=proxies)`
 
 ---
 
-### 3.2 SSL/Certificate Error
+## 3.2 SSL/Certificate Error
 
 Symptom:
 `SSLError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed`
@@ -553,7 +553,7 @@ except json.JSONDecodeError as e:
 
 ---
 
-## 7. Database & Supabase Integration Failures
+## 7. Database, Supabase & Make Integration Failures
 
 ### 7.1 KeyError: 'original_price' or 'url' during Execution
 *   **Cause**: Incoming mock testing arrays or payload dictionaries are structured without matching required schemas.
@@ -566,6 +566,14 @@ except json.JSONDecodeError as e:
     python -m tools.quick_db_test
     ```
 *   Ensure your `SUPABASE_URL` explicitly points to your dedicated host subdomain (`https://supabase.co`) without trailing path extensions.
+
+### 7.3 Make Module Error: "References non-existing module [module ID 1]"
+*   **Cause**: The sequence IDs inside data structures (e.g. `{{1.name}}`) reference a shifted or deleted upstream canvas step.
+*   **Solution**: Wipe out the hardcoded tag and select parameters dynamically from the interactive floating pop-up window mapped to your current `Supabase: Watch Records` block ID.
+
+### 7.4 Telegram Bot Alert: HTTP 400 Bad Request / Warning Triangle on Make
+*   **Cause**: Providing raw username strings (e.g. `@username`) in the Chat ID window or triggering un-initiated bot endpoints.
+*   **Solution**: Fire a message to official tracking nodes like `@userinfobot` to grab your absolute integer identifier code. Open a private chat with your custom application bot and hit `/start` to assign permissions before running the orchestration cycle.
 
 ---
 
@@ -681,30 +689,49 @@ python -m src.main --help
 pause
 ```
 
-`quick_db_test.py` (Fast component validation script inside `tools/`):
+`quick_db_test.py` (Live relational connection validation tool inside `tools/`):
 ```python
-#!/usr/bin/env python3
+import os
 import sys
+from src.database import upload_deals_to_supabase
 
-tests = [
-    ("fetcher", "from src.fetcher import fetch_featured_deals"),
-    ("parser", "from src.parser import extract_all_deals"),
-    ("cache", "from src.cache import save_cache, load_cache"),
-    ("database", "from src.database import upload_deals_to_supabase"),
-    ("reporter", "from src.reporter import display_cli"),
-]
+def run_live_database_check():
+    print("Initializing live Supabase connectivity check...")
+    
+    supabase_url = os.environ.get("SUPABASE_URL")
+    supabase_key = os.environ.get("SUPABASE_KEY")
+    
+    if not supabase_url or not supabase_key:
+        print("ERROR: Environmental variables 'SUPABASE_URL' or 'SUPABASE_KEY' are missing.")
+        sys.exit(1)
+        
+    print(f"Targeting cloud URL endpoint: {supabase_url}")
+    
+    mock_deal = [{
+        "app_id": 999999,
+        "name": "Database Connectivity Connection Test Game",
+        "discount_percent": 99,
+        "original_price": 100.00,
+        "final_price": 1.00,
+        "url": "https://steampowered.com",
+        "is_mega_deal": True
+    }]
+    
+    success = upload_deals_to_supabase(
+        deals=mock_deal,
+        supabase_url=supabase_url,
+        supabase_key=supabase_key
+    )
+    
+    if success:
+        print("\nSUCCESS: Connection confirmed! Rows transmitted and inserted into Supabase safely.")
+        sys.exit(0)
+    else:
+        print("\nFAILURE: Communication with Supabase dropped or tables reject parameters.")
+        sys.exit(1)
 
-print("Testing internal module imports...")
-all_pass = True
-for name, code in tests:
-    try:
-        exec(code)
-        print(f"  PASS {name}")
-    except Exception as e:
-        print(f"  FAIL {name}: {e}")
-        all_pass = False
-
-sys.exit(0 if all_pass else 1)
+if __name__ == "__main__":
+    run_live_database_check()
 ```
 
 ---
@@ -773,9 +800,9 @@ A: Open an issue on GitHub attaching full log traces and the output profile from
 
 ## Update History
 
-*   **Date**: 08 Jul 2026
-*   **Version**: 1.2
-*   **Changes**: Migrated data arrays to isolated `cache/`, `reports/`, and `logs/` folders. Added specific cloud Supabase REST transaction guidelines.
+*   **Date**: 09 Jul 2026
+*   **Version**: 1.3
+*   **Changes**: Extended integration guides to handle multi-channel Make setups. Documented Telegram interface token behaviors, Chat ID constraints, and real-time database smoke injection testing tools.
 
 ---
-Last update: 08 Jul 2026
+Last update: 09 Jul 2026

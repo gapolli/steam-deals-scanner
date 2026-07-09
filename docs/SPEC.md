@@ -1,5 +1,5 @@
 # Steam Deals Scanner
-## Technical Specification v1.2.0
+## Technical Specification v1.3.0
 
 ---
 
@@ -9,7 +9,7 @@
 |----------------|-------------------------------------|
 | Project Name   | Steam Deals Scanner                 |
 | Description    | Automatically monitor Steam deals ≥80% and free games |
-| Status         | Ready for deployment                |
+| Status         | Active - Production multi-channel active |
 | Estimated Time | 6-8 hours (MVP Core)                |
 | Tech Stack     | Python 3.9+                        |
 | License        | MIT                                 |
@@ -23,11 +23,11 @@ Automatically monitor public Steam Store APIs to track, isolate, and filter:
 - Deep discount deals matching or exceeding 80%
 - Exclusive regional featured storefront offers
 
-Deliver compiled results instantly to the user via a terminal CLI layout, an isolated static HTML dashboard, and synchronized cloud PostgreSQL instances.
+Deliver compiled results instantly to the user via a terminal CLI layout, an isolated static HTML dashboard, and synchronized cloud PostgreSQL instances with automatic reactive broadcasting to Telegram, Discord, and Slack channels.
 
 ---
 
-## 3. Scope - Included Features (v1.2.0 Architecture)
+## 3. Scope - Included Features (v1.3.0 Architecture)
 
 | ID  | Feature                                 | Priority | Description |
 |-----|-----------------------------------------|----------|-------------|
@@ -44,17 +44,17 @@ Deliver compiled results instantly to the user via a terminal CLI layout, an iso
 | F11 | Aggressive promotion highlight flags    | P2       | Attributes structural tags for massive drops (`highlight_mega_deal`). |
 | F12 | Cloud Relational Database Sync          | P1       | Streams refined deal rows directly to a remote Supabase instance via REST API. |
 | F13 | Automated Workflow Orchestration        | P1       | Executes serverless scans once a day at 00:00 UTC via GitHub Actions. |
+| F14 | Multi-Channel Broadcast Orchestration  | P1       | Event-driven chat channel notifications (Telegram, Discord, Slack) powered by Supabase row insertion triggers and Make scenarios. |
 
 ---
 
-## 4. Scope - Excluded Features (Phase 3+)
+## 4. Scope - Excluded Features (Phase 4+)
 
 | ID  | Feature                     | Justification |
 |-----|-----------------------------|---------------|
 | E01 | Full alternative scraping   | Public store API is sufficient and reliable. |
-| E02 | Telegram/Discord webhooks   | Increases setup overhead beyond a local or direct database push focus. |
-| E03 | Official Steam OAuth login  | Not required to read public store front promotions. |
-| E04 | Continuous daemon execution | Serverless scheduled cron execution paths keep processing costs at zero. |
+| E02 | Official Steam OAuth login  | Not required to read public storefront promotions. |
+| E03 | Continuous daemon execution | Serverless scheduled cron execution paths keep processing costs at zero. |
 
 ---
 
@@ -66,6 +66,7 @@ Core Modular Blueprints:
 3. `filter.py`: Executes strict business criteria (pricing caps, discount requirements, free switches).
 4. `database.py`: Transmits database payloads safely to remote Supabase endpoints using environment injection tokens.
 5. `cache.py` / `reporter.py`: Manages the filesystem-level persistence inside isolated local directories (`cache/`, `reports/`, `logs/`).
+6. `Make Scenario (Cloud)`: Listens reactively to newly appended Supabase ledger records and parses layouts to target channel APIs.
 
 Execution Flowchart:
 ```text
@@ -80,6 +81,12 @@ Execution Flowchart:
     -> [Compile stdout CLI Console View]
     -> [Compile Static Dashboard File inside reports/]
     -> [Post Rows securely via REST API to Supabase PostgreSQL Instance]
+         -> [Supabase Table: NEW ROW INSERTED (created_at Trigger)]
+              -> [Make Scenario: Watch Records Triggered]
+                   -> [Router Splits Traffic Signal]
+                        -> [Format & Transmit Markdown to Telegram Bot]
+                        -> [Format & Transmit Embed JSON Webhook to Discord]
+                        -> [Format & Transmit Block Kit JSON to Slack Channel]
     -> [End Execution Cycle]
 ```
 
@@ -119,6 +126,7 @@ Target Storefront JSON Schema Node Target Example:
 | Network Client | requests         | 2.31.0         |
 | Data Structuring| PyYAML           | 6.0.1          |
 | Testing Engine  | pytest           | 8.2.2          |
+| Cloud Automation| Make (Integromat)| Automation Core|
 
 System Overhead Thresholds:
 - CPU Architecture: 1 Core Virtual Environment Runner
